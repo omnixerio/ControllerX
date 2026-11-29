@@ -160,7 +160,7 @@ public class SdlControllerBackend implements IControllerBackend {
 
     @Override
     public void init() {
-        SDL_Init(SDL_INIT_EVENTS | SDL_INIT_GAMEPAD | SDL_INIT_JOYSTICK);
+        SDL_InitSubSystem(SDL_INIT_EVENTS | SDL_INIT_GAMEPAD | SDL_INIT_JOYSTICK);
     }
 
     @Override

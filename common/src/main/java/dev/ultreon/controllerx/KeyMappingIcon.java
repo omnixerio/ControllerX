@@ -219,16 +219,16 @@ public enum KeyMappingIcon {
 
     public void extractRenderState(GuiGraphicsExtractor gfx, int x, int y) {
         if (this == POWER) {
-            gfx.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 16, 16, 240, 336, 16, 16, 544, 384);
+            gfx.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 240, 336, 16, 16, 544, 384);
             return;
         }
 
         if (v == 127) {
-            gfx.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 16, 16, u - 272 + 128, 48, width, height, 544, 384);
+            gfx.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, u - 272 + 128, 48, 16, 16, 544, 384);
             return;
         }
 
-        gfx.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, width, height, u, v, width, height, 544, 384);
+        gfx.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, u, v, width, height, 544, 384);
     }
 
     public static KeyMappingIcon byKey(InputConstants.Key key) {

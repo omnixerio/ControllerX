@@ -15,17 +15,66 @@ public class Keycap extends Button {
     private static final Identifier TEXTURE = ControllerX.res("keycap");
     private static final Identifier TEXTURE_SEL = ControllerX.res("keycap_sel");
 
-    static {
-        ControllerX.res("textures/gui/keycap_sel.png");
-    }
+    private final Key key;
+    private final char character;
+    private final int row;
+    private final int column;
+    private boolean modifierActive;
 
     public Keycap(int x, int y, Key key, Button.OnPress onPress) {
-        super(x, y, key.width(), key.height(), Component.literal(key.toString()), onPress, _ -> Component.empty());
+        this(x, y, -1, -1, '\0', key, key.toString(), onPress);
     }
-    
+
+    public Keycap(int x, int y, int row, int column, char character, Button.OnPress onPress) {
+        this(x, y, row, column, character, Key.byChar(character), label(character), onPress);
+    }
+
+    private Keycap(int x, int y, int row, int column, char character, Key key, String label, Button.OnPress onPress) {
+        super(x, y, Math.max(Minecraft.getInstance().font.width(label) + 4, key != null ? key.width() : 16),
+                key != null ? key.height() : 16, Component.literal(label), onPress, _ -> Component.empty());
+
+        this.key = key;
+        this.character = character;
+        this.row = row;
+        this.column = column;
+    }
+
+    public Key key() {
+        return key;
+    }
+
+    public char character() {
+        return character;
+    }
+
+    public int row() {
+        return row;
+    }
+
+    public int column() {
+        return column;
+    }
+
+    public boolean isModifierActive() {
+        return modifierActive;
+    }
+
+    public void setModifierActive(boolean modifierActive) {
+        this.modifierActive = modifierActive;
+    }
+
+    private static String label(char c) {
+        Key key = Key.byChar(c);
+        return key != null && key.toString().length() != 1 ? key.toString() : String.valueOf(c);
+    }
+
+    public static int width(char c) {
+        return Math.max(Minecraft.getInstance().font.width(label(c)) + 4, 16);
+    }
+
     @Override
     public void extractContents(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
-        gfx.blitSprite(RenderPipelines.GUI_TEXTURED, isHoveredOrFocused() ? TEXTURE_SEL : TEXTURE, getX(), getY(), getWidth(), getHeight(), alpha);
+        gfx.blitSprite(RenderPipelines.GUI_TEXTURED, isHoveredOrFocused() || modifierActive ? TEXTURE_SEL : TEXTURE, getX(), getY(), getWidth(), getHeight(), alpha);
 
         extractScrollingStringOverContents(gfx.textRenderer(), message, 2);
     }
@@ -39,7 +88,7 @@ public class Keycap extends Button {
         F13, F14, F15, F16, F17, F18, F19, F20, F21, F22, F23, F24,
         KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0,
         LEFT_PAREN, RIGHT_PAREN, LEFT_BRACKET, RIGHT_BRACKET, LEFT_BRACE, RIGHT_BRACE,
-        LEFT_SHIFT, RIGHT_SHIFT, LEFT_CONTROL, RIGHT_CONTROL, LEFT_ALT, RIGHT_ALT, LEFT_META, RIGHT_META,
+        LEFT_SHIFT, RIGHT_SHIFT, LEFT_CONTROL, RIGHT_CONTROL, LEFT_ALT, RIGHT_ALT, ALT_GR, LEFT_META, RIGHT_META,
         SPACE, BACKSPACE, CAPS_LOCK, ESCAPE, NUM_LOCK, SCROLL_LOCK, TAB, ENTER;
 
         public static Key byChar(char c) {
@@ -134,7 +183,7 @@ public class Keycap extends Button {
                 case 0xff1e -> { return LEFT_META; }
                 case 0xff1f -> { return RIGHT_CONTROL; }
                 case 0xff20 -> { return RIGHT_SHIFT; }
-                case 0xff21 -> { return RIGHT_ALT; }
+                case 0xff21 -> { return ALT_GR; }
                 case 0xff22 -> { return RIGHT_META; }
 
                 // Function keys
@@ -172,6 +221,7 @@ public class Keycap extends Button {
                 case LEFT_SHIFT, RIGHT_SHIFT -> Util.getPlatform() == Util.OS.OSX ? "⇧" : "Shift";
                 case LEFT_CONTROL, RIGHT_CONTROL -> Util.getPlatform() == Util.OS.OSX ? "⌃" : "Ctrl";
                 case LEFT_ALT, RIGHT_ALT -> Util.getPlatform() == Util.OS.OSX ? "⌥" : "Alt";
+                case ALT_GR -> "AltGr";
                 case LEFT_META, RIGHT_META -> switch (Util.getPlatform()) {
                     case WINDOWS -> "Win";
                     case OSX -> "⌘";
@@ -210,7 +260,7 @@ public class Keycap extends Button {
                 case KEY_8 -> "8";
                 case KEY_9 -> "9";
                 case KEY_0 -> "0";
-                case SPACE -> "                    ";
+                case SPACE -> "                          ";
                 case BACKSPACE -> "⌫";
                 case TAB -> Util.getPlatform() == Util.OS.OSX ? "⇥" : "Tab";
                 case CAPS_LOCK -> Util.getPlatform() == Util.OS.OSX ? "⇪" : "Caps";

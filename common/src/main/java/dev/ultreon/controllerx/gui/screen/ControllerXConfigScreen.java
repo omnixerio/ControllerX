@@ -50,7 +50,8 @@ public class ControllerXConfigScreen extends Screen {
     }
 
     private void openGeneric(Button button) {
-
+        assert minecraft != null;
+        minecraft.gui.setScreen(new GenericConfigScreen(this));
     }
 
     @Override

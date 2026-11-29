@@ -118,7 +118,7 @@ public abstract class ControllerX implements IControllerX {
     }
 
     private void initKeyboardLayout() {
-        input.setLayout(KeyboardLayouts.QWERTY);
+        input.setLayout(KeyboardLayouts.byName(dev.ultreon.controllerx.Config.get().keyboardLayout));
     }
 
     private void tickInput(Minecraft minecraft) {

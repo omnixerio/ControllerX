@@ -13,11 +13,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class TextInputScreen extends Screen {
-    private final KeyboardLayout layout;
+    private KeyboardLayout layout;
     private final VirtualKeyboard virtualKeyboard;
     private String input;
     private boolean shift;
     private boolean caps;
+    private boolean altGr;
+    private boolean ctrl;
+    private boolean alt;
     private VirtualKeyboardSubmitCallback submitCallback = () -> {};
     private VirtualKeyboardEditCallback editCallback = _ -> {};
     private final List<Keycap> buttons = new ArrayList<>();
@@ -25,9 +28,7 @@ public class TextInputScreen extends Screen {
     public TextInputScreen(VirtualKeyboard virtualKeyboard) {
         super(Component.literal("Text Input"));
         this.virtualKeyboard = virtualKeyboard;
-
-        layout = ControllerX.get().input.getLayout();
-   }
+    }
 
     public void setSubmitCallback(VirtualKeyboardSubmitCallback callback) {
         submitCallback = callback;
@@ -50,6 +51,7 @@ public class TextInputScreen extends Screen {
     @Override
     protected void init() {
         setInput(ControllerX.get().input.getVirtualKeyboardValue());
+        clearOneShotModifiers();
 
         reloadButtons();
 
@@ -57,9 +59,28 @@ public class TextInputScreen extends Screen {
     }
 
     private void reloadButtons() {
-        removeButtons();
+        Keycap focused = getFocused() instanceof Keycap keycap ? keycap : null;
+        reloadButtons(focused != null ? focused.row() : -1, focused != null ? focused.column() : -1);
+    }
 
+    private void reloadButtons(int row, int column) {
+        layout = ControllerX.get().input.getLayout();
+
+        removeButtons();
         addButtons();
+
+        if (row >= 0 && column >= 0) {
+            for (Keycap button : buttons) {
+                if (button.row() == row && button.column() == column) {
+                    setFocused(button);
+                    return;
+                }
+            }
+        }
+
+        if (!buttons.isEmpty()) {
+            setFocused(buttons.get(0));
+        }
     }
 
     @Override
@@ -68,16 +89,15 @@ public class TextInputScreen extends Screen {
     }
 
     private void addButtons() {
-        char[][] layoutLayout = layout.getLayout(shift || caps);
+        char[][] layoutLayout = layout.getLayout(shift, caps, altGr);
         for (int rowIdx = 0, layoutLayoutLength = layoutLayout.length; rowIdx < layoutLayoutLength; rowIdx++) {
             char[] row = layoutLayout[rowIdx];
 
             int keyboardWidth = 0;
             for (char c : row) {
-                Keycap.Key key = Keycap.Key.byChar(c);
-                if (key == null) continue;
-
-                keyboardWidth += key.width() + 2;
+                if (isRenderable(c)) {
+                    keyboardWidth += Keycap.width(c) + 2;
+                }
             }
             addButton(keyboardWidth - 2, row, rowIdx);
         }
@@ -85,14 +105,20 @@ public class TextInputScreen extends Screen {
 
     private void addButton(int keyboardWidth, char[] row, int rowIdx) {
         int x = width / 2 - keyboardWidth / 2;
+        int column = 0;
         for (char c : row) {
-            Keycap.Key key = Keycap.Key.byChar(c);
-            if (key == null) continue;
+            if (!isRenderable(c)) continue;
 
-            addButton(c, x, rowIdx, key);
+            addButton(c, x, rowIdx, column);
 
-            x += key.width() + 2;
+            x += Keycap.width(c) + 2;
+            column++;
         }
+    }
+
+    private static boolean isRenderable(char c) {
+        if (c == '\0') return false;
+        return Keycap.Key.byChar(c) != null || !Character.isISOControl(c);
     }
 
     private void removeButtons() {
@@ -108,23 +134,109 @@ public class TextInputScreen extends Screen {
 
     }
 
-    private void addButton(char c, int x, int rowIdx, Keycap.Key key) {
-        Keycap imageButton = addRenderableWidget(new Keycap(x, rowIdx * 18 + height - 101 - getYOffset(), key, _ -> {
+    private void addButton(char c, int x, int rowIdx, int column) {
+        Keycap imageButton = addRenderableWidget(new Keycap(x, rowIdx * 18 + height - 101 - getYOffset(),
+                rowIdx, column, c, _ -> onKey(c, rowIdx, column)));
+        imageButton.setModifierActive(isActiveModifier(Keycap.Key.byChar(c)));
+        buttons.add(imageButton);
+    }
+
+    private boolean isActiveModifier(Keycap.Key key) {
+        if (key == null) return false;
+
+        return switch (key) {
+            case CAPS_LOCK -> caps;
+            case LEFT_SHIFT, RIGHT_SHIFT -> shift;
+            case LEFT_CONTROL -> ctrl;
+            case LEFT_ALT -> alt;
+            case ALT_GR, RIGHT_ALT -> altGr;
+            default -> false;
+        };
+    }
+
+    private void onKey(char c, int row, int column) {
+        Keycap.Key key = Keycap.Key.byChar(c);
+
+        if (isModifier(key)) {
+            handleModifier(key, row, column);
+            return;
+        }
+
+        if (key == null) {
+            if (!Character.isISOControl(c)) {
+                setInput(getInput() + c);
+            }
+        } else {
             switch (key) {
-                case CAPS_LOCK -> caps = !caps;
-                case LEFT_SHIFT, RIGHT_SHIFT -> shift = !shift;
-                case ENTER -> submit();
+                case ENTER -> {
+                    submit();
+                    return;
+                }
                 case BACKSPACE -> backspace();
                 case SPACE -> setInput(getInput() + " ");
+                case TAB -> {
+                }
                 default -> {
-                    if (key.toString().length() == 1) {
+                    if (!Character.isISOControl(c)) {
                         setInput(getInput() + c);
                     }
                 }
             }
-        }));
+        }
 
-        buttons.add(imageButton);
+        clearOneShotModifiers();
+        reloadButtons(row, column);
+    }
+
+    private static boolean isModifier(Keycap.Key key) {
+        if (key == null) return false;
+
+        return switch (key) {
+            case LEFT_SHIFT, RIGHT_SHIFT, CAPS_LOCK, LEFT_CONTROL, RIGHT_CONTROL, LEFT_ALT, RIGHT_ALT,
+                 ALT_GR, LEFT_META, RIGHT_META -> true;
+            default -> false;
+        };
+    }
+
+    private void handleModifier(Keycap.Key key, int row, int column) {
+        switch (key) {
+            case CAPS_LOCK -> caps = !caps;
+            case LEFT_SHIFT, RIGHT_SHIFT -> shift = !shift;
+            case ALT_GR, RIGHT_ALT -> {
+                altGr = !altGr;
+                if (altGr) {
+                    ctrl = false;
+                    alt = false;
+                }
+            }
+            case LEFT_CONTROL -> {
+                ctrl = !ctrl;
+                if (!ctrl) alt = false;
+                if (ctrl && alt) enableAltGr();
+            }
+            case LEFT_ALT -> {
+                alt = !alt;
+                if (!alt) ctrl = false;
+                if (ctrl && alt) enableAltGr();
+            }
+            default -> {
+            }
+        }
+
+        reloadButtons(row, column);
+    }
+
+    private void enableAltGr() {
+        ctrl = false;
+        alt = false;
+        altGr = true;
+    }
+
+    private void clearOneShotModifiers() {
+        shift = false;
+        altGr = false;
+        ctrl = false;
+        alt = false;
     }
 
     private int getYOffset() {
