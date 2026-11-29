@@ -85,6 +85,7 @@ public class Config implements IConfig {
                 }
 
                 ConfigEntry<?> entry = entryMap.get(entryArr[0]);
+                if (entry == null) continue; // Ignore keys from older versions of the mod.
                 entry.readAndSet(entryArr[1]);
             }
         } catch (FileNotFoundException | NoSuchFileException ignored) {

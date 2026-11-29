@@ -11,6 +11,7 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
@@ -38,10 +39,17 @@ public class Tabs extends AbstractContainerEventHandler implements Renderable, N
         this.width = width;
         this.height = height;
         this.focusSetter = focusSetter;
+
+        header.setPosition(x, y);
+        header.setSize(width, header.getHeight());
     }
 
     public void addTab(Tab tab) {
         tabs.add(tab);
+
+        tab.setPosition(x, y + header.getHeight());
+        tab.resize(width, height);
+
         if (currentTab == null) {
             currentTab = tab;
             current = tabs.indexOf(tab);
@@ -49,7 +57,6 @@ public class Tabs extends AbstractContainerEventHandler implements Renderable, N
         }
 
         tab.nextFocusPath(new FocusNavigationEvent.InitialFocus());
-        tab.resize(width, height);
     }
 
     public void selectTab(int index) {
@@ -99,6 +106,20 @@ public class Tabs extends AbstractContainerEventHandler implements Renderable, N
     }
 
     @Override
+    public boolean isMouseOver(double mouseX, double mouseY) {
+        return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + header.getHeight() + height;
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (header.isMouseOver(event.x(), event.y())) {
+            return header.mouseClicked(event, doubleClick);
+        }
+
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
         if (header.isMouseOver(x, y) && header.mouseScrolled(x, y, scrollX, scrollY)) return true;
 
@@ -107,10 +128,16 @@ public class Tabs extends AbstractContainerEventHandler implements Renderable, N
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor GuiGraphicsExtractor, int mouseX, int mouseY, float partialTick) {
-        header.setY(getY());
-        currentTab.setY(getY() + header.getHeight());
+        header.setPosition(x, y);
+        header.setSize(width, header.getHeight());
+        if (currentTab != null) {
+            currentTab.setPosition(x, y + header.getHeight());
+        }
+
         header.extractRenderState(GuiGraphicsExtractor, mouseX, mouseY, partialTick);
-        currentTab.extractRenderState(GuiGraphicsExtractor, mouseX, mouseY, partialTick);
+        if (currentTab != null) {
+            currentTab.extractRenderState(GuiGraphicsExtractor, mouseX, mouseY, partialTick);
+        }
     }
 
     @Override
@@ -125,16 +152,20 @@ public class Tabs extends AbstractContainerEventHandler implements Renderable, N
     }
 
     public void resize(int width, int height) {
-        setSize(width, height);
-        header.resize(width);
+        this.width = width;
+        this.height = height;
+
+        header.setPosition(x, y);
+        header.setSize(width, header.getHeight());
+
         for (Tab tab : tabs) {
+            tab.setPosition(x, y + header.getHeight());
             tab.resize(width, height);
         }
     }
 
-    private void setSize(int width, int height) {
-        this.width = width;
-        this.height = height;
+    public int getHeaderHeight() {
+        return header.getHeight();
     }
 
     public int getTabCount() {

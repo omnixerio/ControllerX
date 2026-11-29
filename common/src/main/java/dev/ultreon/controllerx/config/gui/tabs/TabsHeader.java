@@ -6,6 +6,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -63,6 +64,24 @@ public class TabsHeader extends AbstractWidget {
     }
 
     @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (!isValidClickButton(event.buttonInfo())) return false;
+
+        int tabCount = tabs.getTabCount();
+        if (tabCount == 0) return false;
+
+        int relativeY = (int) (event.y() - getY());
+        if (relativeY < 0 || relativeY >= height) return false;
+
+        int relativeX = (int) (event.x() - getX()) - 10;
+        int index = (int) Math.floor((relativeX - tabScroll) / (double) tabs.getTabWidth());
+        if (index < 0 || index >= tabCount) return false;
+
+        selectTab(index);
+        return true;
+    }
+
+    @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
         double oldScrollPosition = scrollPosition;
         scrollPosition += deltaY / 2.0;
@@ -72,11 +91,16 @@ public class TabsHeader extends AbstractWidget {
             int tabCount = tabs.getTabCount();
             index = Mth.clamp(index, 0, tabCount - 1);
             scrollPosition = Mth.clamp(scrollPosition, 0, tabCount);
-            tabs.selectTab((index + tabCount) % tabCount);
+            selectTab((index + tabCount) % tabCount);
             return true;
         }
 
         return super.mouseScrolled(mouseX, mouseY, deltaX, deltaY);
+    }
+
+    public void selectTab(int index) {
+        scrollPosition = index;
+        tabs.selectTab(index);
     }
 
     public void resize(int width) {

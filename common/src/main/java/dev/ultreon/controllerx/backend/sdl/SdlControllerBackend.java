@@ -15,9 +15,12 @@ import static org.lwjgl.sdl.SDLGamepad.*;
 import static org.lwjgl.sdl.SDLInit.*;
 
 public class SdlControllerBackend implements IControllerBackend {
+    private static final int OWNED_SUBSYSTEMS = SDL_INIT_GAMEPAD | SDL_INIT_JOYSTICK;
+
     private long sdlController;
     private SdlController connected;
     private ControllerInput input;
+    private boolean initialized;
 
     private final BitSet pressedButtons = new BitSet(SDL_GAMEPAD_BUTTON_COUNT);
 
@@ -57,6 +60,8 @@ public class SdlControllerBackend implements IControllerBackend {
 
     @Override
     public void update() {
+        if (!initialized) return;
+
         if (input == null) {
             input = ControllerX.get().input;
             if (input == null) return;
@@ -95,7 +100,7 @@ public class SdlControllerBackend implements IControllerBackend {
     @Override
     public Float getAxis(ControllerSignedFloat controllerAxis) {
         @MagicConstant(valuesFromClass = SDLGamepad.class) int axis = sdlAxis(controllerAxis);
-        if (axis == SDL_GAMEPAD_AXIS_INVALID || sdlController == 0) return null;
+        if (!initialized || axis == SDL_GAMEPAD_AXIS_INVALID || sdlController == 0) return null;
         float v = SDL_GetGamepadAxis(sdlController, axis) / 32767f;
 
         float deadZone = Config.get().axisDeadZone;
@@ -115,7 +120,7 @@ public class SdlControllerBackend implements IControllerBackend {
     @Override
     public boolean getButton(ControllerBoolean button) {
         int idx = sdlButton(button);
-        if (idx < 0 || sdlController == 0) return false;
+        if (!initialized || idx < 0 || sdlController == 0) return false;
         boolean pressed = SDL_GetGamepadButton(sdlController, idx);
 
         if (ControllerX.get().getInputType() == InputType.CONTROLLER) return pressed;
@@ -125,11 +130,13 @@ public class SdlControllerBackend implements IControllerBackend {
 
     @Override
     public boolean isConnected() {
-        return sdlController != 0 && SDL_GamepadConnected(sdlController);
+        return initialized && sdlController != 0 && SDL_GamepadConnected(sdlController);
     }
 
     @Override
     public IController getController(int deviceIndex) {
+        if (!initialized) return null;
+
         IntBuffer gamepads = SDL_GetGamepads();
         if (gamepads == null) return null;
 
@@ -160,7 +167,14 @@ public class SdlControllerBackend implements IControllerBackend {
 
     @Override
     public void init() {
-        SDL_InitSubSystem(SDL_INIT_EVENTS | SDL_INIT_GAMEPAD | SDL_INIT_JOYSTICK);
+        if (initialized) return;
+
+        // Minecraft owns SDL's video and event subsystems. Only take ownership of
+        // the gamepad subsystems; calling SDL_Quit() from the mod would tear down
+        // SDL while Minecraft still uses it and can crash the JVM with 0xC0000005.
+        if (SDL_InitSubSystem(OWNED_SUBSYSTEMS)) {
+            initialized = true;
+        }
     }
 
     @Override
@@ -169,6 +183,13 @@ public class SdlControllerBackend implements IControllerBackend {
             SDL_CloseGamepad(sdlController);
             sdlController = 0;
         }
-        SDL_Quit();
+        connected = null;
+        pressedButtons.clear();
+        input = null;
+
+        // Minecraft owns SDL's lifetime and will call SDL_Quit() itself. Don't
+        // shut down SDL subsystems here: doing so can leave Minecraft calling
+        // into a half-destroyed SDL and crash the JVM with 0xC0000005.
+        initialized = false;
     }
 }

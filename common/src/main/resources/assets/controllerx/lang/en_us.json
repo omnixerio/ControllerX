@@ -20,7 +20,7 @@
   "controllerx.action.menu.joystick_move": "Move selection",
   "controllerx.action.menu.activate": "Activate",
   "controllerx.action.menu.back": "Back",
-  "controllerx.action.menu.scroll_y": "Scroll",
+  "controllerx.action.menu.scroll": "Scroll",
   "controllerx.action.menu.pickup": "Pickup item",
   "controllerx.action.menu.place": "Place item",
   "controllerx.action.menu.split": "Split item",

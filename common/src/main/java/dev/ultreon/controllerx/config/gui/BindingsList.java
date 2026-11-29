@@ -24,9 +24,9 @@ public class BindingsList extends ContainerObjectSelectionList<BindingsList.List
 
     public BindingsList(Minecraft minecraft, int width, int height, int y0, int y1, Config config) {
         super(minecraft, width, height, y0, 28);
-        this.setHeight(y1 - y0);
         this.config = config;
         centerListVertically = false;
+        updateSizeAndPosition(width, y1 - y0, 0, y0);
     }
 
     public void addEntries(ConfigEntry<?>[] options, KeyMapping.Category keyMapCategory) {
@@ -66,11 +66,6 @@ public class BindingsList extends ContainerObjectSelectionList<BindingsList.List
             entry.configEntry.setFromWidget(entry.widget);
         }
         config.save();
-    }
-
-    public void setSize(int width, int height) {
-        this.width = width;
-        this.height = height;
     }
 
     public boolean isEmpty() {

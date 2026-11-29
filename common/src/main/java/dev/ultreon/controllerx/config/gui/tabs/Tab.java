@@ -10,6 +10,9 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenDirection;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -23,6 +26,7 @@ public class Tab extends AbstractWidget implements ContainerEventHandler {
     private final Component title;
     protected Minecraft minecraft = Minecraft.getInstance();
     private @Nullable GuiEventListener focused;
+    private boolean dragging;
 
     public Tab(Component title) {
         super(0, 0, 1, 1, title);
@@ -56,12 +60,42 @@ public class Tab extends AbstractWidget implements ContainerEventHandler {
 
     @Override
     public boolean isDragging() {
-        return false;
+        return dragging;
     }
 
     @Override
     public void setDragging(boolean isDragging) {
+        this.dragging = isDragging;
+    }
 
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        return ContainerEventHandler.super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        return ContainerEventHandler.super.mouseReleased(event);
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
+        return ContainerEventHandler.super.mouseDragged(event, deltaX, deltaY);
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        return ContainerEventHandler.super.keyPressed(event);
+    }
+
+    @Override
+    public boolean keyReleased(KeyEvent event) {
+        return ContainerEventHandler.super.keyReleased(event);
+    }
+
+    @Override
+    public boolean charTyped(CharacterEvent event) {
+        return ContainerEventHandler.super.charTyped(event);
     }
 
     @Override
@@ -72,6 +106,14 @@ public class Tab extends AbstractWidget implements ContainerEventHandler {
     @Override
     public void setFocused(@Nullable GuiEventListener focused) {
         this.focused = focused;
+    }
+
+    @Override
+    public void setFocused(boolean focused) {
+        super.setFocused(focused);
+        if (!focused) {
+            setFocused((GuiEventListener) null);
+        }
     }
 
     public void resize(int width, int height) {

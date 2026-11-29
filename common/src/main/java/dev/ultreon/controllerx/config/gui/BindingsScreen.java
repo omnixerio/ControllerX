@@ -56,7 +56,7 @@ public class BindingsScreen extends Screen {
             tabs = new Tabs(0, 20, width, height - 70, this::setFocus);
 
             for (ControllerContext context : ControllerContext.getContexts()) {
-                BindingsTab tab = new BindingsTab(context, null);
+                BindingsTab tab = new BindingsTab(context, null, tabs.getX(), tabs.getY() + tabs.getHeaderHeight(), tabs.getWidth(), tabs.getHeight());
                 if (tab.isEmpty()) continue;
                 allTabs.add(tab);
                 tabs.addTab(tab);
@@ -67,7 +67,7 @@ public class BindingsScreen extends Screen {
                 String nameB = Language.getInstance().getOrDefault(b.label().getString());
                 return nameA.compareToIgnoreCase(nameB);
             }).forEach(category -> {
-                BindingsTab tab = new BindingsTab(InGameControllerContext.INSTANCE, category);
+                BindingsTab tab = new BindingsTab(InGameControllerContext.INSTANCE, category, tabs.getX(), tabs.getY() + tabs.getHeaderHeight(), tabs.getWidth(), tabs.getHeight());
                 if (tab.isEmpty()) return;
                 allTabs.add(tab);
                 tabs.addTab(tab);
@@ -104,8 +104,6 @@ public class BindingsScreen extends Screen {
 
     @Override
     public void extractRenderState(@NotNull GuiGraphicsExtractor gfx, int mouseX, int mouseY, float a) {
-        extractBackground(gfx, mouseX, mouseY, a);
-
         super.extractRenderState(gfx, mouseX, mouseY, a);
 
         gfx.textRenderer().accept(TextAlignment.CENTER, width / 2, 12 - font.lineHeight / 2, getTitle());
@@ -146,25 +144,20 @@ public class BindingsScreen extends Screen {
     private static class BindingsTab extends Tab {
         private final BindingsList list;
 
-        public BindingsTab(ControllerContext context, KeyMapping.Category category) {
+        public BindingsTab(ControllerContext context, KeyMapping.Category category, int x, int y, int width, int height) {
             super(category != null ? category.label() : context.getName());
-            list = new BindingsList(minecraft, getWidth(), getHeight(), getY(), getY() + getHeight(), (Config) context.getConfig());
-            list.addEntries(((Config) context.getConfig()).values(), category);
+            setPosition(x, y);
+
+            Config config = (Config) context.getConfig();
+            list = new BindingsList(minecraft, width, height, y, y + height, config);
+            list.addEntries(config.values(), category);
             addRenderableWidget(list);
-        }
-
-        @Override
-        protected void extractWidgetRenderState(@NotNull GuiGraphicsExtractor GuiGraphicsExtractor, int mouseX, int mouseY, float partialTick) {
-            list.setPosition(0, getY());
-            list.setSize(getWidth(), getHeight());
-            list.setSize(getWidth(), getHeight());
-
-            super.extractWidgetRenderState(GuiGraphicsExtractor, mouseX, mouseY, partialTick);
         }
 
         @Override
         public void resize(int width, int height) {
             super.resize(width, height);
+            list.updateSizeAndPosition(width, height, getX(), getY());
         }
 
         @Override

@@ -44,8 +44,6 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2f;
 import org.lwjgl.sdl.SDLKeycode;
 
-import java.time.Duration;
-
 public class ControllerInput extends KeyboardInput implements IControllerInput {
     @ApiStatus.Internal public static boolean moddedMappingsLoaded = false;
     private final Vector2f leftStick = new Vector2f();
@@ -271,8 +269,8 @@ public class ControllerInput extends KeyboardInput implements IControllerInput {
             }
         }
 
-        float axisValueX = ctx.scrollX.getAction().getAxisValue();
-        float axisValueY = ctx.scrollY.getAction().getAxisValue();
+        float axisValueX = ctx.scroll.getAction().get2DValue().x;
+        float axisValueY = ctx.scroll.getAction().get2DValue().y;
         if (axisValueY != 0) {
             axisValueY = -axisValueY;
             GuiEventListener focused = screen.getFocused();

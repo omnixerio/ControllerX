@@ -10,7 +10,6 @@ import dev.ultreon.controllerx.gui.widget.ItemSlot;
 import dev.ultreon.controllerx.impl.ControllerAction;
 import dev.ultreon.controllerx.impl.ControllerMapping;
 import dev.ultreon.controllerx.injection.CreativeModeInventoryScreenInjection;
-import dev.ultreon.controllerx.api.input.ControllerSignedFloat;
 import dev.ultreon.controllerx.api.input.ControllerBoolean;
 import dev.ultreon.controllerx.api.input.ControllerVec2;
 import net.minecraft.client.Minecraft;
@@ -31,8 +30,7 @@ public class MenuControllerContext extends ControllerContext {
     public final ControllerMapping<?> joystickMove;
     public final ControllerMapping<?> dpadMove;
     public final ControllerMapping<?> activate;
-    public final ControllerMapping<?> scrollX;
-    public final ControllerMapping<?> scrollY;
+    public final ControllerMapping<?> scroll;
 
     public final ControllerMapping<?> close;
     public final ControllerMapping<?> back;
@@ -52,8 +50,7 @@ public class MenuControllerContext extends ControllerContext {
         joystickMove = mappings.register(new ControllerMapping<>(new ControllerAction.Joystick(ControllerVec2.LeftStick), IControllerMapping.Side.LEFT, Component.translatable("controllerx.action.menu.joystick_move"), "joystick_move"));
         dpadMove = mappings.register(new ControllerMapping<>(new ControllerAction.Joystick(ControllerVec2.Dpad), IControllerMapping.Side.LEFT, Component.translatable("controllerx.action.menu.dpad_move"), "dpad_move"));
         activate = mappings.register(new ControllerMapping<>(new ControllerAction.Button(ControllerBoolean.A), IControllerMapping.Side.RIGHT, Component.translatable("controllerx.action.menu.activate"), "activate", this::canActivate));
-        scrollX = mappings.register(new ControllerMapping<>(new ControllerAction.Axis(ControllerSignedFloat.RightStickX), IControllerMapping.Side.RIGHT, Component.translatable("controllerx.action.menu.scroll_x"), "scroll_x"));
-        scrollY = mappings.register(new ControllerMapping<>(new ControllerAction.Axis(ControllerSignedFloat.RightStickY), IControllerMapping.Side.RIGHT, Component.translatable("controllerx.action.menu.scroll_y"), "scroll_y"));
+        scroll = mappings.register(new ControllerMapping<>(new ControllerAction.Joystick(ControllerVec2.RightStick), IControllerMapping.Side.RIGHT, Component.translatable("controllerx.action.menu.scroll"), "scroll"));
 
         closeInventory = mappings.register(new ControllerMapping<>(new ControllerAction.Button(ControllerBoolean.Y), IControllerMapping.Side.RIGHT, Component.translatable("controllerx.action.menu.closeInventory"), "close_inventory", MenuControllerContext::isInventory));
         back = mappings.register(new ControllerMapping<>(new ControllerAction.Button(ControllerBoolean.B), IControllerMapping.Side.RIGHT, Component.translatable("controllerx.action.menu.back"), "back", this::isCloseableInGame));
