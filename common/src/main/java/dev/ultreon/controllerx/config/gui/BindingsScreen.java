@@ -8,17 +8,19 @@ import dev.ultreon.controllerx.config.gui.tabs.Tab;
 import dev.ultreon.controllerx.config.gui.tabs.Tabs;
 import dev.ultreon.controllerx.impl.contexts.InGameControllerContext;
 import dev.ultreon.controllerx.mixin.accessors.KeyMappingAccessor;
-import net.minecraft.Util;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.TextAlignment;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,7 +40,7 @@ public class BindingsScreen extends Screen {
     @Override
     public void onClose() {
         assert minecraft != null;
-        minecraft.setScreen(back);
+        minecraft.gui.setScreen(back);
     }
 
     @Override
@@ -60,9 +62,9 @@ public class BindingsScreen extends Screen {
                 tabs.addTab(tab);
             }
 
-            KeyMappingAccessor.getCategoryNames().stream().sorted((a, b) -> {
-                String nameA = Language.getInstance().getOrDefault(a);
-                String nameB = Language.getInstance().getOrDefault(b);
+            KeyMappingAccessor.getAll().values().stream().map(KeyMapping::getCategory).distinct().sorted((a, b) -> {
+                String nameA = Language.getInstance().getOrDefault(a.label().getString());
+                String nameB = Language.getInstance().getOrDefault(b.label().getString());
                 return nameA.compareToIgnoreCase(nameB);
             }).forEach(category -> {
                 BindingsTab tab = new BindingsTab(InGameControllerContext.INSTANCE, category);
@@ -79,13 +81,13 @@ public class BindingsScreen extends Screen {
         doneButton = new Button.Builder(CommonComponents.GUI_DONE, button -> {
             allTabs.forEach(tab -> tab.save());
             assert minecraft != null;
-            minecraft.setScreen(back);
+            minecraft.gui.setScreen(back);
         }).bounds(width / 2 + 5, height - 6 - 20, 150, 20).build();
         addRenderableWidget(doneButton);
 
         Button cancelButton = new Button.Builder(CommonComponents.GUI_CANCEL, button -> {
             assert minecraft != null;
-            minecraft.setScreen(back);
+            minecraft.gui.setScreen(back);
         }).bounds(width / 2 - 155, height - 6 - 20, 150, 20).build();
         addRenderableWidget(cancelButton);
     }
@@ -101,17 +103,17 @@ public class BindingsScreen extends Screen {
     }
 
     @Override
-    public void render(@NotNull GuiGraphics gfx, int i, int j, float f) {
-        renderBackground(gfx);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor gfx, int mouseX, int mouseY, float a) {
+        extractBackground(gfx, mouseX, mouseY, a);
 
-        super.render(gfx, i, j, f);
+        super.extractRenderState(gfx, mouseX, mouseY, a);
 
-        gfx.drawCenteredString(font, getTitle(), width / 2, 12 - font.lineHeight / 2, 0xffffffff);
+        gfx.textRenderer().accept(TextAlignment.CENTER, width / 2, 12 - font.lineHeight / 2, getTitle());
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == InputConstants.KEY_TAB)
+    public boolean keyPressed(KeyEvent event) {
+        if (event.key() == InputConstants.KEY_TAB)
             if (Util.getPlatform() == Util.OS.OSX ? KeyboardHelper.isAltDown() : KeyboardHelper.isCtrlDown()) {
                 if (KeyboardHelper.isShiftDown()) {
                     tabs.previousTab();
@@ -121,7 +123,7 @@ public class BindingsScreen extends Screen {
                 return true;
             }
 
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
     public Screen getBack() {
@@ -138,28 +140,26 @@ public class BindingsScreen extends Screen {
 
     public void open() {
         Minecraft mc = Minecraft.getInstance();
-        mc.setScreen(this);
+        mc.gui.setScreen(this);
     }
 
     private static class BindingsTab extends Tab {
         private final BindingsList list;
 
-        public BindingsTab(ControllerContext context, @Nullable String category) {
-            super(category != null ? Component.translatable(category) : context.getName());
+        public BindingsTab(ControllerContext context, KeyMapping.Category category) {
+            super(category != null ? category.label() : context.getName());
             list = new BindingsList(minecraft, getWidth(), getHeight(), getY(), getY() + getHeight(), (Config) context.getConfig());
             list.addEntries(((Config) context.getConfig()).values(), category);
             addRenderableWidget(list);
         }
 
         @Override
-        protected void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-            list.y0 = getY();
-            list.y1 = getY() + getHeight();
-            list.x0 = 0;
-            list.x1 = getWidth();
+        protected void extractWidgetRenderState(@NotNull GuiGraphicsExtractor GuiGraphicsExtractor, int mouseX, int mouseY, float partialTick) {
+            list.setPosition(0, getY());
+            list.setSize(getWidth(), getHeight());
             list.setSize(getWidth(), getHeight());
 
-            super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
+            super.extractWidgetRenderState(GuiGraphicsExtractor, mouseX, mouseY, partialTick);
         }
 
         @Override

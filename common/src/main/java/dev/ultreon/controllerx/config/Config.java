@@ -13,7 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.io.*;
 import java.nio.file.*;
@@ -25,11 +25,11 @@ public class Config implements IConfig {
     private final Map<ControllerMapping<?>, ConfigEntry<?>> mappings = new HashMap<>();
     private final Map<String, ConfigEntry<?>> entryMap = new HashMap<>();
     private final List<ConfigEntry<?>> entries = new ArrayList<>();
-    private final ResourceLocation key;
+    private final Identifier key;
     private final ControllerContext context;
     private final Path file;
 
-    public Config(ResourceLocation key, ControllerContext context) {
+    public Config(Identifier key, ControllerContext context) {
         this.key = key;
         this.context = context;
 
@@ -123,9 +123,9 @@ public class Config implements IConfig {
         return context;
     }
 
-    private static class ConfigButton extends Button {
+    private static class ConfigButton extends Button.Plain {
         public ConfigButton(int x, int y, int w, Config config) {
-            super(x, y, w, 20, Component.translatable("controllerx.open_config"), (button) -> new BindingsScreen(Minecraft.getInstance().screen).open(), supplier -> Component.empty());
+            super(x, y, w, 20, Component.translatable("controllerx.open_config"), (button) -> new BindingsScreen(Minecraft.getInstance().gui.screen()).open(), supplier -> Component.empty());
         }
     }
 

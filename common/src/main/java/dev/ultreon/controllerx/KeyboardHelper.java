@@ -1,22 +1,18 @@
 package dev.ultreon.controllerx;
 
-import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
+import org.lwjgl.sdl.SDLKeycode;
 
 public class KeyboardHelper {
     public static boolean isAltDown() {
-        return GLFW.glfwGetKey(getWindowHandle(), GLFW.GLFW_KEY_LEFT_ALT) == GLFW.GLFW_PRESS || GLFW.glfwGetKey(getWindowHandle(), GLFW.GLFW_KEY_RIGHT_ALT) == GLFW.GLFW_PRESS;
+        return InputConstants.isKeyDown(SDLKeycode.SDLK_LALT) || InputConstants.isKeyDown(SDLKeycode.SDLK_RALT);
     }
 
     public static boolean isCtrlDown() {
-        return GLFW.glfwGetKey(getWindowHandle(), GLFW.GLFW_KEY_LEFT_CONTROL) == GLFW.GLFW_PRESS || GLFW.glfwGetKey(getWindowHandle(), GLFW.GLFW_KEY_RIGHT_CONTROL) == GLFW.GLFW_PRESS;
+        return InputConstants.isKeyDown(SDLKeycode.SDLK_LCTRL) || InputConstants.isKeyDown(SDLKeycode.SDLK_RCTRL);
     }
 
     public static boolean isShiftDown() {
-        return GLFW.glfwGetKey(getWindowHandle(), GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS || GLFW.glfwGetKey(getWindowHandle(), GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
-    }
-
-    private static long getWindowHandle() {
-        return Minecraft.getInstance().getWindow().getWindow();
+        return InputConstants.isKeyDown(SDLKeycode.SDLK_LSHIFT) || InputConstants.isKeyDown(SDLKeycode.SDLK_RSHIFT);
     }
 }

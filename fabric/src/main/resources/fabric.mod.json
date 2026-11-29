@@ -2,7 +2,6 @@
   "schemaVersion": 1,
   "id": "controllerx",
   "version": "${version}",
-
   "name": "ControllerX",
   "description": "A simple controller mod for Minecraft!\n\nCREDITS:\nQboiDev - Head Developer\n    -> https://github.com/QboiDev\nKenney - Input Prompt Icons\n    -> https://kenney-assets.itch.io/input-prompts-pixel-16",
   "authors": [
@@ -21,10 +20,8 @@
     "issues": "https://github.com/Ultreon/ControllerX/issues",
     "wiki": "https://github.com/Ultreon/ControllerX/wiki"
   },
-
   "license": "All Rights Reserved",
   "icon": "assets/controllerx/icon.png",
-
   "environment": "client",
   "entrypoints": {
     "client": [
@@ -39,9 +36,10 @@
     "controllerx-common.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.15.6",
-    "fabric": "*",
-    "minecraft": ">=1.20 <1.21",
-    "architectury": ">=9.1 <10"
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "architectury": ">=22.0.3",
+    "fabric-api": "*"
   }
 }

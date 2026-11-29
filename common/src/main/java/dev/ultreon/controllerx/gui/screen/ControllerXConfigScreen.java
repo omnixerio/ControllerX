@@ -2,10 +2,12 @@ package dev.ultreon.controllerx.gui.screen;
 
 import dev.ultreon.controllerx.config.gui.BindingsScreen;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.NotNull;
 
 public class ControllerXConfigScreen extends Screen {
     private final Screen backScreen;
@@ -38,6 +40,9 @@ public class ControllerXConfigScreen extends Screen {
                 Component.translatable("gui.done"),
                 this::back
         ).bounds(width / 2 - 100, height / 2 + 30, 200, 20).build());
+
+        // Without an initial focus the menu context disables the activate action.
+        setInitialFocus(bindingsButton);
     }
 
     private void back(Button button) {
@@ -49,12 +54,10 @@ public class ControllerXConfigScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(guiGraphics);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        super.extractRenderState(graphics, mouseX, mouseY, a);
 
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-
-        guiGraphics.drawCenteredString(font, Component.translatable("controllerx.config.title"), width / 2, 10, 0xffffffff);
+        graphics.textRenderer().accept(TextAlignment.CENTER, width / 2, 10, Component.translatable("controllerx.config.title"));
     }
 
     private void openBindings(Button button) {
@@ -67,10 +70,7 @@ public class ControllerXConfigScreen extends Screen {
     }
 
     public void back() {
-        Minecraft mc = this.minecraft;
-        if (mc != null) {
-            mc.setScreen(backScreen);
-        }
+        this.minecraft.gui.setScreen(backScreen);
     }
 
     public Button getGenericButton() {

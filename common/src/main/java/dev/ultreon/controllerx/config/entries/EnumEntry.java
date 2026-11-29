@@ -23,7 +23,7 @@ public class EnumEntry<T extends Enum<T>> extends ConfigEntry<T> {
 
     @Override
     public AbstractWidget createButton(Config options, int x, int y, int width) {
-        CycleButton<T> cycleButton = CycleButton.<T>builder(enumValue -> Component.nullToEmpty(enumValue.name())).withValues(clazz.getEnumConstants()).withInitialValue(get()).displayOnlyValue().create(x, y, width, 20, Component.nullToEmpty("Value"), (cycler, enumValue) -> {
+        CycleButton<T> cycleButton = CycleButton.<T>builder(enumValue -> Component.nullToEmpty(enumValue.name()), this::get).withValues(clazz.getEnumConstants()).displayOnlyValue().create(x, y, width, 20, Component.nullToEmpty("Value"), (cycler, enumValue) -> {
             cycler.setValue(enumValue);
             cycler.setMessage(Component.nullToEmpty(enumValue.name()));
         });

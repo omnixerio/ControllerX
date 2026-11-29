@@ -5,71 +5,119 @@
 
 package dev.ultreon.controllerx.gui;
 
+import com.google.common.collect.ImmutableList;
 import dev.ultreon.controllerx.api.Icon;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.Toast;
-import net.minecraft.client.gui.components.toasts.ToastComponent;
+import net.minecraft.client.gui.components.toasts.ToastManager;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.Nullable;
 
-import java.time.Duration;
-import java.time.Instant;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 @Environment(EnvType.CLIENT)
 public class ControllerToast implements Toast {
-    public static final int PROGRESS_BAR_WIDTH = 154;
-    public static final int PROGRESS_BAR_HEIGHT = 1;
-    public static final int PROGRESS_BAR_X = 3;
-    public static final int PROGRESS_BAR_Y = 28;
     private final Icon icon;
-    private final Component title;
-    @Nullable
-    private final Component message;
-    private Toast.Visibility visibility;
-    private Instant hideAt;
+    private static final Identifier BACKGROUND_SPRITE = Identifier.withDefaultNamespace("toast/system");
+    private List<FormattedCharSequence> titleLines;
+    private List<FormattedCharSequence> messageLines;
+    private long lastChanged;
+    private boolean changed;
+    private int width;
+    private boolean forceHide;
+    private Toast.Visibility wantedVisibility;
 
-    public ControllerToast(Icon icon, Component title, @Nullable Component message) {
-        visibility = Visibility.SHOW;
+    public ControllerToast(Icon icon, final Component title,
+                           final @Nullable Component message) {
         this.icon = icon;
-        this.title = title;
-        this.message = message;
+        this.wantedVisibility = Visibility.HIDE;
+        this.update(title, message);
     }
 
-    public Toast.@NotNull Visibility render(GuiGraphics gfx, @NotNull ToastComponent toastComponent, long timeSinceLastVisible) {
-        gfx.blit(TEXTURE, 0, 0, 0, 96, width(), height());
-        icon.render(gfx, 6, 6);
-        if (message == null) {
-            gfx.drawString(toastComponent.getMinecraft().font, title, 30, 12, -11534256, false);
+    private static List<FormattedCharSequence> nullToEmpty(final @Nullable Component text) {
+        return text == null ? ImmutableList.of() : splitToLength(text);
+    }
+
+    private static List<FormattedCharSequence> splitToLength(final Component text) {
+        return Minecraft.getInstance().font.split(text, 200);
+    }
+
+    public int width() {
+        return this.width;
+    }
+
+    public int height() {
+        int titleHeight = (this.titleLines.size() - 1) * 12;
+        int messageHeight = Math.max(this.messageLines.size(), 1) * 12;
+        return 20 + titleHeight + messageHeight;
+    }
+
+    public void forceHide() {
+        this.forceHide = true;
+    }
+
+    public Toast.Visibility getWantedVisibility() {
+        return this.wantedVisibility;
+    }
+
+    public void update(final ToastManager manager, final long fullyVisibleForMs) {
+        if (this.changed) {
+            this.lastChanged = fullyVisibleForMs;
+            this.changed = false;
+        }
+
+        double timeToDisplayUpdate = (double) 5000L * manager.getNotificationDisplayTimeMultiplier();
+        long timeSinceUpdate = fullyVisibleForMs - this.lastChanged;
+        this.wantedVisibility = !this.forceHide && (double) timeSinceUpdate < timeToDisplayUpdate ? Visibility.SHOW : Visibility.HIDE;
+    }
+
+    public void extractRenderState(final GuiGraphicsExtractor graphics, final Font font,
+                                   final long fullyVisibleForMs) {
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_SPRITE, 0, 0, this.width(), this.height());
+        if (this.messageLines.isEmpty()) {
+            this.extractTextLines(graphics, font, this.titleLines, 12, -256);
         } else {
-            gfx.drawString(toastComponent.getMinecraft().font, title, 30, 7, -11534256, false);
-            gfx.drawString(toastComponent.getMinecraft().font, message, 30, 18, -16777216, false);
+            this.extractTextLines(graphics, font, this.titleLines, 7, -256);
+            this.extractTextLines(graphics, font, this.messageLines, 7 + this.titleLines.size() * 12, -1);
         }
 
-        if (hideAt != null && Instant.now().isAfter(hideAt)) {
-            visibility = Visibility.HIDE;
+    }
+
+    private void extractTextLines(final GuiGraphicsExtractor graphics, final Font font,
+                                  final List<FormattedCharSequence> textLines, final int yStart, final int textColor) {
+        for (int i = 0; i < textLines.size(); ++i) {
+            graphics.text(font, textLines.get(i), 18, yStart + i * 12, textColor, false);
         }
 
-        return visibility;
     }
 
-    public void hide() {
-        visibility = Visibility.HIDE;
+    public void reset(final Component title, final @org.jspecify.annotations.Nullable Component message) {
+        this.update(title, message);
+        this.changed = true;
     }
 
-    public ControllerToast hideIn(Duration hideTime) {
-        hideAt(Instant.now().plus(hideTime));
-        return this;
+    private void update(final Component title, final @org.jspecify.annotations.Nullable Component message) {
+        this.titleLines = splitToLength(title);
+        this.messageLines = nullToEmpty(message);
+        this.recalculateWidth();
     }
 
-    public ControllerToast hideAt(Instant instant) {
-        hideAt = instant;
-        return this;
+    public void recalculateWidth() {
+        Objects.requireNonNull(Minecraft.getInstance().font);
+        int width = Math.max(160, Stream.concat(this.titleLines.stream(), this.messageLines.stream()).mapToInt(Minecraft.getInstance().font::width).max().orElse(200));
+        this.width = width + 30;
     }
 
-    public Instant getHideAt() {
-        return hideAt;
+    public Icon getIcon() {
+        return icon;
     }
 }

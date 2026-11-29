@@ -19,7 +19,6 @@ import dev.ultreon.controllerx.api.input.IControllerInput;
 import dev.ultreon.controllerx.config.gui.BindingsScreen;
 import dev.ultreon.controllerx.impl.contexts.VirtKeyboardControllerContext;
 import dev.ultreon.controllerx.init.ModSounds;
-import dev.ultreon.controllerx.backend.glfw.GLFWControllerBackend;
 import dev.ultreon.controllerx.backend.sdl.SdlControllerBackend;
 import dev.ultreon.controllerx.api.ControllerContext;
 import dev.ultreon.controllerx.config.Config;
@@ -28,16 +27,19 @@ import dev.ultreon.controllerx.gui.KeyboardHud;
 import dev.ultreon.controllerx.input.ControllerInput;
 import dev.ultreon.controllerx.api.input.InputType;
 import dev.ultreon.controllerx.api.input.keyboard.keyboard.KeyboardLayouts;
-import net.minecraft.Util;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.controls.ControlsScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.options.controls.ControlsScreen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.ApiStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -76,8 +78,7 @@ public abstract class ControllerX implements IControllerX {
 
         ModSounds.register();
 
-        Util.OS platform = Util.getPlatform();
-        backend = platform == Util.OS.WINDOWS || platform == Util.OS.LINUX ? new SdlControllerBackend() : new GLFWControllerBackend();
+        backend = new SdlControllerBackend();
 
         ServiceLoader<ICxExtension> load = ServiceLoader.load(ICxExtension.class);
         for (ICxExtension extension : load) {
@@ -92,7 +93,7 @@ public abstract class ControllerX implements IControllerX {
     private EventResult initGui(Screen screen, ScreenAccess screenAccess) {
         if (input.isVirtualKeyboardOpen()) {
             // SCARY!
-            virtualKeyboard.getScreen().resize(Minecraft.getInstance(), Minecraft.getInstance().getWindow().getGuiScaledWidth(), Minecraft.getInstance().getWindow().getGuiScaledHeight());
+            virtualKeyboard.getScreen().resize(Minecraft.getInstance().getWindow().getGuiScaledWidth(), Minecraft.getInstance().getWindow().getGuiScaledHeight());
             return EventResult.pass();
         }
 
@@ -107,7 +108,7 @@ public abstract class ControllerX implements IControllerX {
             for (GuiEventListener child : children) {
                 if (child instanceof Button button) {
                     if (button.getMessage().equals(Component.translatable("gui.done"))) {
-                        screenAccess.addRenderableWidget(Button.builder(Component.translatable("controllerx.screen.controller_bindings"), btn -> new BindingsScreen(screen).open()).bounds(button.getX(), button.getY(), button.getWidth(), button.getHeight()).build());
+                        screenAccess.addRenderableWidget(Button.builder(Component.translatable("controllerx.screen.controller_bindings"), _ -> new BindingsScreen(screen).open()).bounds(button.getX(), button.getY(), button.getWidth(), button.getHeight()).build());
                         button.setY(button.getY() + button.getHeight() + 10);
                         break;
                     }
@@ -121,7 +122,7 @@ public abstract class ControllerX implements IControllerX {
     }
 
     private void tickInput(Minecraft minecraft) {
-        Screen screen = minecraft.screen;
+        Screen screen = minecraft.gui.screen();
 
         if (screen != null) {
             input.updateScreen(screen);
@@ -135,20 +136,20 @@ public abstract class ControllerX implements IControllerX {
         }
     }
 
-    private void renderGui(Screen screen, GuiGraphics gfx, int mouseX, int mouseY, float partialTicks) {
+    private void renderGui(Screen screen, GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTicks) {
         if (input.isVirtualKeyboardOpen()) {
-            virtualKeyboard.render(gfx, mouseX, mouseY, partialTicks);
+            virtualKeyboard.extractRenderState(gfx, mouseX, mouseY, partialTicks);
             return;
         }
-        controllerHud.render(gfx, partialTicks);
+        controllerHud.extractRenderState(gfx, partialTicks);
     }
 
-    public static ResourceLocation res(String path) {
-        return new ResourceLocation(MOD_ID, path);
+    public static Identifier res(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 
     public void initMod() {
-        if (Util.getPlatform() != Util.OS.OSX) backend.init();
+        backend.init();
 
         ClientLifecycleEvent.CLIENT_STOPPING.register(ControllerX::quitGame);
         input = new ControllerInput(this);
@@ -222,11 +223,11 @@ public abstract class ControllerX implements IControllerX {
         initMod();
     }
 
-    private void renderHud(GuiGraphics gfx, float partialTicks) {
-        if (Minecraft.getInstance().screen != null) return;
+    private void renderHud(GuiGraphicsExtractor gfx, DeltaTracker partialTicks) {
+        if (Minecraft.getInstance().gui.screen() != null) return;
 
-        controllerHud.render(gfx, partialTicks);
-        keyboardHud.render(gfx, partialTicks);
+        controllerHud.extractRenderState(gfx, partialTicks.getRealtimeDeltaTicks());
+        keyboardHud.extractRenderState(gfx, partialTicks.getRealtimeDeltaTicks());
         input.update();
     }
 
@@ -249,7 +250,7 @@ public abstract class ControllerX implements IControllerX {
     }
 
     @Override
-    public IConfig createConfig(ResourceLocation id, ControllerContext controllerContext) {
+    public IConfig createConfig(Identifier id, ControllerContext controllerContext) {
         Config config = new Config(id, controllerContext);
         Config.register(config);
         return config;
@@ -290,65 +291,65 @@ public abstract class ControllerX implements IControllerX {
         return backend;
     }
 
-    private EventResult keyPressed(Minecraft client, Screen screen, int keyCode, int scanCode, int modifiers) {
+    private EventResult keyPressed(Minecraft client, Screen screen, KeyEvent event) {
         setInputType(InputType.KEYBOARD_AND_MOUSE);
 
         if (input.isVirtualKeyboardOpen()) {
-            virtualKeyboard.getScreen().keyPressed(keyCode, scanCode, modifiers);
+            virtualKeyboard.getScreen().keyPressed(event);
             return EventResult.interruptFalse();
         }
         return EventResult.pass();
     }
 
-    private EventResult keyReleased(Minecraft client, Screen screen, int keyCode, int scanCode, int modifiers) {
+    private EventResult keyReleased(Minecraft client, Screen screen, KeyEvent event) {
         setInputType(InputType.KEYBOARD_AND_MOUSE);
         if (input.isVirtualKeyboardOpen()) {
-            virtualKeyboard.getScreen().keyReleased(keyCode, scanCode, modifiers);
+            virtualKeyboard.getScreen().keyReleased(event);
             return EventResult.interruptFalse();
         }
         return EventResult.pass();
     }
 
-    private EventResult charTyped(Minecraft client, Screen screen, char character, int keyCode) {
+    private EventResult charTyped(Minecraft client, Screen screen, CharacterEvent event) {
         setInputType(InputType.KEYBOARD_AND_MOUSE);
         if (input.isVirtualKeyboardOpen()) {
-            virtualKeyboard.getScreen().charTyped(character, keyCode);
+            virtualKeyboard.getScreen().charTyped(event);
             return EventResult.interruptFalse();
         }
         return EventResult.pass();
     }
 
-    private EventResult mouseClicked(Minecraft client, Screen screen, double x, double y, int button) {
+    private EventResult mouseClicked(Minecraft client, Screen screen, MouseButtonEvent event, boolean doubleClick) {
         setInputType(InputType.KEYBOARD_AND_MOUSE);
         if (input.isVirtualKeyboardOpen()) {
-            virtualKeyboard.getScreen().mouseClicked(x, y, button);
+            virtualKeyboard.getScreen().mouseClicked(event, doubleClick);
             return EventResult.interruptFalse();
         }
         return EventResult.pass();
     }
 
-    private EventResult mouseDragged(Minecraft client, Screen screen, double mouseX1, double mouseY1, int button, double mouseX2, double mouseY2) {
+    private EventResult mouseDragged(Minecraft client, Screen screen, MouseButtonEvent event, double dx, double dy) {
         setInputType(InputType.KEYBOARD_AND_MOUSE);
         if (input.isVirtualKeyboardOpen()) {
-            virtualKeyboard.getScreen().mouseDragged(mouseX1, mouseY1, button, mouseX2, mouseY2);
+            virtualKeyboard.getScreen().mouseDragged(event, dx, dy);
             return EventResult.interruptFalse();
         }
         return EventResult.pass();
     }
 
-    private EventResult mouseScrolled(Minecraft client, Screen screen, double mouseX, double mouseY, double amount) {
+    private EventResult mouseScrolled(Minecraft client, Screen screen, double mouseX, double mouseY, double amountX, double amountY) {
         setInputType(InputType.KEYBOARD_AND_MOUSE);
         if (input.isVirtualKeyboardOpen()) {
-            virtualKeyboard.getScreen().mouseScrolled(mouseX, mouseY, amount);
+            virtualKeyboard.getScreen().mouseScrolled(mouseX, mouseY, amountX, amountY);
             return EventResult.interruptFalse();
         }
         return EventResult.pass();
     }
 
-    private EventResult mouseReleased(Minecraft client, Screen screen, double mouseX, double mouseY, int button) {
+    private EventResult mouseReleased(Minecraft client, Screen screen, MouseButtonEvent event) {
         setInputType(InputType.KEYBOARD_AND_MOUSE);
         if (input.isVirtualKeyboardOpen()) {
-            virtualKeyboard.getScreen().mouseReleased(mouseX, mouseY, button);
+            virtualKeyboard.getScreen().mouseReleased(event);
             return EventResult.interruptFalse();
         }
         return EventResult.pass();

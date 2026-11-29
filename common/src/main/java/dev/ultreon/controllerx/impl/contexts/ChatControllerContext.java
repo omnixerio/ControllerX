@@ -7,7 +7,7 @@ import dev.ultreon.controllerx.api.input.ControllerBoolean;
 import dev.ultreon.controllerx.impl.ControllerAction;
 import dev.ultreon.controllerx.impl.ControllerMapping;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class ChatControllerContext extends ControllerContext {
     public static final ControllerContext INSTANCE = new ChatControllerContext(ControllerX.res("chat"));
@@ -15,7 +15,7 @@ public class ChatControllerContext extends ControllerContext {
     public final ControllerMapping<?> openKeyboard;
     public final ControllerMapping<?> close;
 
-    public ChatControllerContext(ResourceLocation id) {
+    public ChatControllerContext(Identifier id) {
         super(id);
 
         send = mappings.register(new ControllerMapping<>(new ControllerAction.Button(ControllerBoolean.A), IControllerMapping.Side.RIGHT, Component.translatable("controllerx.action.chat.send"), "send"));

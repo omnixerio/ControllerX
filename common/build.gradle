@@ -1,125 +1,20 @@
-import net.fabricmc.loom.task.RemapJarTask
-import net.fabricmc.loom.task.RemapSourcesJarTask
-
 architectury {
     common(enabled_platforms.split(","))
 }
 
-loom {
-    accessWidenerPath = file("src/main/resources/controllerx.accesswidener")
-}
-
-sourceSets {
-    api {
-        java {
-            srcDir "src/api/java"
-
-            runtimeClasspath += configurations.api
-            compileClasspath += configurations.api
-        }
-    }
-
-    main {
-        resources {
-            runtimeClasspath += sourceSets.api.output
-            compileClasspath += sourceSets.api.output
-        }
-    }
-}
-
 configurations {
-    api {
-        canBeResolved = true
-    }
-
     apiImplementation.extendsFrom compileClasspath
 }
 
 dependencies {
-    // We depend on fabric loader here to use the fabric @Environment annotations and get the mixin dependencies
-    // Do NOT use other classes from fabric loader
-    modImplementation "net.fabricmc:fabric-loader:$fabric_loader_version"
-    // Remove the next line if you don't want to depend on the API
-    modApi "dev.architectury:architectury:$architectury_version"
+    // We depend on Fabric Loader here to use the Fabric @Environment annotations,
+    // which get remapped to the correct annotations on each platform.
+    // Do NOT use other classes from Fabric Loader.
+    implementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
 
-    modImplementation "fuzs.forgeconfigapiport:forgeconfigapiport-common:8.0.0"
+    // Architectury API. This is optional, and you can comment it out if you don't need it.
+    implementation "dev.architectury:architectury:$rootProject.architectury_api_version"
 
-    implementation("io.github.libsdl4j:libsdl4j:$libsdl4j_version")
-
-    // Mixin Extras
-    annotationProcessor(compileOnly("io.github.llamalad7:mixinextras-common:0.4.1"))
-}
-
-jar {
-    from sourceSets.api.output
-}
-
-tasks.register("apiJar", Jar) {
-    from sourceSets.api.output
-    archiveBaseName = "controllerx"
-    archiveClassifier = "api-dev"
-    finalizedBy("remapApiJar")
-
-    exclude "META-INF/accesstransformer.cfg", "META-INF/mods.toml", "META-INF/neoforge.mods.toml", "fabric.mod.json", "architectury.common.json", "controllerx.accesswidener"
-}
-
-tasks.register("remapApiJar", RemapJarTask) {
-    dependsOn("remapJar")
-    inputFile.set(tasks.apiJar.archiveFile)
-    archiveBaseName.set("controllerx")
-    archiveClassifier.set("api")
-
-    exclude "META-INF/accesstransformer.cfg", "META-INF/mods.toml", "META-INF/neoforge.mods.toml", "fabric.mod.json", "architectury.common.json", "controllerx.accesswidener"
-}
-
-tasks.register("apiSourcesJar", Jar) {
-    from sourceSets.api.output
-    archiveBaseName = "controllerx-api"
-    archiveClassifier = "sources-dev"
-    finalizedBy("remapApiJar")
-
-    exclude "META-INF/accesstransformer.cfg", "META-INF/mods.toml", "META-INF/neoforge.mods.toml", "fabric.mod.json", "architectury.common.json", "controllerx.accesswidener"
-}
-
-tasks.register("remapSourcesApiJar", RemapSourcesJarTask) {
-    dependsOn("remapJar")
-    inputFile.set(tasks.apiJar.archiveFile)
-    archiveBaseName.set("controllerx-api")
-    archiveClassifier.set("sources")
-
-    exclude "META-INF/accesstransformer.cfg", "META-INF/mods.toml", "META-INF/neoforge.mods.toml", "fabric.mod.json", "architectury.common.json", "controllerx.accesswidener"
-}
-
-artifacts {
-    archives remapApiJar
-    archives remapSourcesApiJar
-}
-
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            artifactId = rootProject.archivesBaseName
-
-            // add all the jars that should be included when publishing
-            from components.java
-        }
-        mavenApiJava(MavenPublication) {
-            artifact(remapApiJar) {
-                builtBy remapApiJar
-                artifactId = "controllerx-api"
-                classifier = null
-            }
-
-            artifact(remapSourcesApiJar) {
-                builtBy remapSourcesApiJar
-                artifactId = "controllerx-api"
-                classifier = "sources"
-            }
-        }
-    }
-
-    // See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
-    repositories {
-        // Add repositories to publish to here.
-    }
+    // Minecraft ships LWJGL's SDL3 bindings at runtime.
+    compileOnly "org.lwjgl:lwjgl-sdl:$rootProject.lwjgl_version"
 }

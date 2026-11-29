@@ -11,12 +11,13 @@ import dev.ultreon.controllerx.impl.ControllerMapping;
 import dev.ultreon.controllerx.api.input.ControllerBoolean;
 import dev.ultreon.controllerx.input.ControllerInput;
 import dev.ultreon.controllerx.api.input.ControllerVec2;
+import dev.ultreon.controllerx.mixin.accessors.KeyMappingAccessor;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
@@ -48,12 +49,12 @@ public class InGameControllerContext extends ControllerContext {
 
     private final BiMap<KeyMapping, ControllerMapping<?>> moddedKeyMappings = HashBiMap.create();
 
-    protected InGameControllerContext(ResourceLocation id) {
+    protected InGameControllerContext(Identifier id) {
         super(id);
 
         jump = mappings.register(new ControllerMapping<>(new ControllerAction.Button(ControllerBoolean.A), IControllerMapping.Side.LEFT, Component.translatable("controllerx.action.inGame.jump"), "jump", (mc) -> {
             if (mc.player == null) return false;
-            MobEffectInstance effect = mc.player.getEffect(MobEffects.JUMP);
+            MobEffectInstance effect = mc.player.getEffect(MobEffects.JUMP_BOOST);
             if (effect == null) return true;
 
             // Due to integer overflow the jump boost will not work at 128 and beyond.
@@ -69,7 +70,7 @@ public class InGameControllerContext extends ControllerContext {
         lookPlayer = mappings.register(new ControllerMapping<>(new ControllerAction.Joystick(ControllerVec2.RightStick), IControllerMapping.Side.LEFT, Component.translatable("controllerx.action.inGame.lookPlayer"), "look_player"));
         movePlayer = mappings.register(new ControllerMapping<>(new ControllerAction.Joystick(ControllerVec2.LeftStick), IControllerMapping.Side.LEFT, Component.translatable("controllerx.action.inGame.movePlayer"), "move_player"));
         gameMenu = mappings.register(new ControllerMapping<>(new ControllerAction.Button(ControllerBoolean.Start), IControllerMapping.Side.RIGHT, Component.translatable("controllerx.action.inGame.openGameMenu"), "open_game_menu"));
-        pickItem = mappings.register(new ControllerMapping<>(new ControllerAction.Button(ControllerBoolean.DpadUp), IControllerMapping.Side.LEFT, Component.translatable("controllerx.action.inGame.pickItem"), false, "pick_item", (mc) -> checkPlayer(mc, (player) -> player.getMainHandItem().isEmpty() && (mc.crosshairPickEntity != null || player.pick(player.getPickRadius(), Minecraft.getInstance().getDeltaFrameTime(), false).getType() != HitResult.Type.MISS))));
+        pickItem = mappings.register(new ControllerMapping<>(new ControllerAction.Button(ControllerBoolean.DpadUp), IControllerMapping.Side.LEFT, Component.translatable("controllerx.action.inGame.pickItem"), false, "pick_item", (mc) -> checkPlayer(mc, (player) -> player.getMainHandItem().isEmpty() && (mc.crosshairPickEntity != null || player.pick(player.getPickRadius(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaTicks(), false).getType() != HitResult.Type.MISS))));
         drop = mappings.register(new ControllerMapping<>(new ControllerAction.Button(ControllerBoolean.DpadDown), IControllerMapping.Side.LEFT, Component.translatable("controllerx.action.inGame.dropItem"), "drop_item", (mc) -> checkPlayer(mc, (player) -> !player.getMainHandItem().isEmpty())));
         playerList = mappings.register(new ControllerMapping<>(new ControllerAction.Button(ControllerBoolean.DpadLeft), IControllerMapping.Side.LEFT, Component.translatable("controllerx.action.inGame.showPlayerList"), false, "show_player_list"));
         chat = mappings.register(new ControllerMapping<>(new ControllerAction.Button(ControllerBoolean.DpadRight), IControllerMapping.Side.LEFT, Component.translatable("controllerx.action.inGame.openChat"), false, "open_chat"));
@@ -94,7 +95,7 @@ public class InGameControllerContext extends ControllerContext {
                 Minecraft.getInstance().options.keyInventory
         );
 
-        for (KeyMapping keyMapping : KeyMapping.ALL.values()) {
+        for (KeyMapping keyMapping : KeyMappingAccessor.getAll().values()) {
             if (ControllerInput.getAction(Minecraft.getInstance(), keyMapping, this) != null) continue;
             if (illegalKeyMappings.contains(keyMapping)) continue;
             moddedKeyMappings.put(keyMapping, mappings.register(new ControllerMapping<>(new ControllerAction.Button(ControllerBoolean.Unknown), IControllerMapping.Side.RIGHT, Component.translatable(keyMapping.getName()), false, "minecraft." + keyMapping.getName(), (mc) -> isTargetingBlock(mc) || isTargetingEntity(mc))));

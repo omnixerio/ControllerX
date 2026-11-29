@@ -9,6 +9,7 @@ import dev.ultreon.controllerx.config.gui.ConfigEntry;
 import dev.ultreon.controllerx.api.input.dyn.IControllerInterDynamic;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
@@ -49,7 +50,7 @@ public class ControllerBindingEntry<T extends Enum<T> & IControllerInterDynamic<
         return mapping;
     }
 
-    public class ControllerInputButton extends Button {
+    public class ControllerInputButton extends Button.Plain {
         private final ControllerContext context;
         private final ControllerMapping<T> mapping;
         private ControllerAction<T> action;
@@ -62,7 +63,7 @@ public class ControllerBindingEntry<T extends Enum<T> & IControllerInterDynamic<
         }
 
         @Override
-        public void onPress() {
+        public void onPress(InputWithModifiers input) {
             ControllerX.get().input.interceptInputOnce((evt) -> {
                 if (evt.mapping().getClass() == clazz) {
                     action.setMapping(evt.mapping().as(action.getMapping()));

@@ -5,11 +5,16 @@ import dev.architectury.event.CompoundEventResult;
 import dev.ultreon.controllerx.ControllerX;
 import dev.ultreon.controllerx.event.ItemSlotGuiEvent;
 import dev.ultreon.controllerx.api.input.InputType;
+import dev.ultreon.controllerx.mixin.accessors.AbstractContainerScreenAccessor;
+import dev.ultreon.controllerx.mixin.accessors.KeyMappingAccessor;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.Slot;
 import org.jetbrains.annotations.NotNull;
@@ -25,8 +30,8 @@ public class ItemSlot extends AbstractWidget {
     }
 
     public static ItemSlot getSlot(AbstractContainerScreen<?> screen, Slot slot) {
-        int x = slot.x + screen.leftPos;
-        int y = slot.y + screen.topPos;
+        int x = slot.x + ((AbstractContainerScreenAccessor)screen).leftPos();
+        int y = slot.y + ((AbstractContainerScreenAccessor)screen).topPos();
 
         CompoundEventResult<ItemSlot> eventResult = ItemSlotGuiEvent.EVENT.invoker().onSlot(x, y, screen, slot);
         if (eventResult.isPresent()) return eventResult.object();
@@ -34,7 +39,7 @@ public class ItemSlot extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(@NotNull GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(@NotNull GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
         if (ControllerX.get().getInputType() != InputType.CONTROLLER) return;
         if (!isFocused()) return;
 
@@ -42,22 +47,22 @@ public class ItemSlot extends AbstractWidget {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(@NotNull MouseButtonEvent event, boolean doubleClick) {
         return false;
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(@NotNull MouseButtonEvent event) {
         return false;
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mouseDragged(@NotNull MouseButtonEvent event, double dx, double dy) {
         return false;
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
         return false;
     }
 
@@ -72,12 +77,7 @@ public class ItemSlot extends AbstractWidget {
     }
 
     @Override
-    protected boolean clicked(double mouseX, double mouseY) {
-        return false;
-    }
-
-    @Override
-    protected boolean isValidClickButton(int button) {
+    protected boolean isValidClickButton(MouseButtonInfo buttonInfo) {
         return false;
     }
 
@@ -87,20 +87,20 @@ public class ItemSlot extends AbstractWidget {
     }
 
     public boolean pickUpOrPlace() {
-        boolean flag = screen.mouseClicked(getX() + 8, getY() + 8, InputConstants.MOUSE_BUTTON_LEFT);
-        flag |= screen.mouseReleased(getX() + 8, getY() + 8, InputConstants.MOUSE_BUTTON_LEFT);
+        boolean flag = screen.mouseClicked(new MouseButtonEvent(getX() + 8, getY() + 8, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
+        flag |= screen.mouseReleased(new MouseButtonEvent(getX() + 8, getY() + 8, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)));
         return flag;
     }
 
     public boolean splitOrPutSingle() {
-        boolean flag = screen.mouseClicked(getX() + 8, getY() + 8, InputConstants.MOUSE_BUTTON_RIGHT);
-        flag |= screen.mouseReleased(getX() + 8, getY() + 8, InputConstants.MOUSE_BUTTON_RIGHT);
+        boolean flag = screen.mouseClicked(new MouseButtonEvent(getX() + 8, getY() + 8, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_RIGHT, 0)), false);
+        flag |= screen.mouseReleased(new MouseButtonEvent(getX() + 8, getY() + 8, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_RIGHT, 0)));
         return flag;
     }
 
     public void drop() {
-        screen.keyPressed(getX() + 8, getY() + 8, Minecraft.getInstance().options.keyDrop.key.getValue());
-        screen.keyReleased(getX() + 8, getY() + 8, Minecraft.getInstance().options.keyDrop.key.getValue());
+        screen.keyPressed(new KeyEvent(((KeyMappingAccessor)Minecraft.getInstance().options.keyDrop).getKey().getValue(), 0, 0));
+        screen.keyReleased(new KeyEvent(((KeyMappingAccessor)Minecraft.getInstance().options.keyDrop).getKey().getValue(), 0, 0));
     }
 
     public Slot getSlot() {

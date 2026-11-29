@@ -1,4 +1,4 @@
-package dev.ultreon.controllerx.mixin.forge;
+package dev.ultreon.controllerx.mixin.neoforge;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraftforge.client.extensions.IForgeKeyMapping;

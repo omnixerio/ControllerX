@@ -3,7 +3,7 @@ package dev.ultreon.controllerx;
 import dev.ultreon.controllerx.api.VirtualKeyboardEditCallback;
 import dev.ultreon.controllerx.gui.screen.TextInputScreen;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Overlay;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
@@ -19,23 +19,23 @@ public class VirtualKeyboard extends Overlay {
     public void open(VirtualKeyboardEditCallback callback, VirtualKeyboardSubmitCallback submitCallback) {
         screen.setSubmitCallback(submitCallback);
         screen.setEditCallback(callback);
-        screen.init(Minecraft.getInstance(), Minecraft.getInstance().getWindow().getGuiScaledWidth(), Minecraft.getInstance().getWindow().getGuiScaledHeight());
+        screen.init(Minecraft.getInstance().getWindow().getGuiScaledWidth(), Minecraft.getInstance().getWindow().getGuiScaledHeight());
     }
 
     public void close() {
         screen.close();
         screen.setSubmitCallback(() -> {});
-        screen.setEditCallback(input -> {});
+        screen.setEditCallback(_ -> {});
         ControllerX.get().input.handleVirtualKeyboardClosed(screen.getInput());
     }
 
     @Override
-    public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(0, 0, 2000);
-        guiGraphics.fill(0, 0, Minecraft.getInstance().getWindow().getGuiScaledWidth(), Minecraft.getInstance().getWindow().getGuiScaledHeight(), 0x80000000);
-        screen.render(guiGraphics, mouseX, mouseY, partialTick);
-        guiGraphics.pose().popPose();
+    public void extractRenderState(@NotNull GuiGraphicsExtractor GuiGraphicsExtractor, int mouseX, int mouseY, float partialTick) {
+        GuiGraphicsExtractor.pose().pushMatrix();
+        GuiGraphicsExtractor.pose().translate(0, 0);
+        GuiGraphicsExtractor.fill(0, 0, Minecraft.getInstance().getWindow().getGuiScaledWidth(), Minecraft.getInstance().getWindow().getGuiScaledHeight(), 0x80000000);
+        screen.extractRenderState(GuiGraphicsExtractor, mouseX, mouseY, partialTick);
+        GuiGraphicsExtractor.pose().popMatrix();
     }
 
     public TextInputScreen getScreen() {

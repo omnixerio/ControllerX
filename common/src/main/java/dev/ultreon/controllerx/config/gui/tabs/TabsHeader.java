@@ -3,17 +3,18 @@ package dev.ultreon.controllerx.config.gui.tabs;
 import dev.ultreon.controllerx.ControllerX;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
 public class TabsHeader extends AbstractWidget {
-    private static final ResourceLocation TEXTURE = ControllerX.res("textures/gui/tab_ui.png");
+    private static final Identifier TEXTURE = ControllerX.res("tab_ui/tab");
+    private static final Identifier TEXTURE_SELECTED = ControllerX.res("tab_ui/tab_selected");
     private final Font font = Minecraft.getInstance().font;
     private final Tabs tabs;
     private double scrollPosition;
@@ -25,7 +26,7 @@ public class TabsHeader extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         int tabWidth = tabs.getTabWidth();
         int tabIndex = tabs.getSelectedTab();
 
@@ -39,15 +40,15 @@ public class TabsHeader extends AbstractWidget {
 
         int x = (int) tabScroll;
 
-        guiGraphics.fill(getX(), 0, getWidth(), getY() + getHeight() - 1, 0xff000000);
-        guiGraphics.fill(getX(), getY() + getHeight() - 1, getWidth(), getY() + getHeight(), 0x80ffffff);
+        graphics.fill(getX(), 0, getWidth(), getY() + getHeight() - 1, 0xff000000);
+        graphics.fill(getX(), getY() + getHeight() - 1, getWidth(), getY() + getHeight(), 0x80ffffff);
 
         for (int i = 0; i < tabs.getTabCount(); i++) {
             int tabX = 10 + x - (tabWidth * -i);
             int tabY = getY() + 1;
 
-            guiGraphics.blitNineSliced(TEXTURE, tabX, tabY, tabWidth, height - 2, 7, 7, 21, 21, 0, tabIndex == i ? 22 : 0);
-            Button.renderScrollingString(guiGraphics, font, tabs.getTabAt(i).getMessage(), tabX + 3, tabY + (tabIndex == i ? 7 : 3), tabX + tabWidth - 3, tabY + height - 5, 0xffffffff);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, tabIndex == i ? TEXTURE_SELECTED : TEXTURE, tabX, tabY, tabWidth, height - 2);
+            graphics.textRenderer().acceptScrolling(tabs.getTabAt(i).getMessage(), tabX + tabWidth / 2, tabX, tabX + tabWidth, tabY, tabY + height);
         }
     }
 
@@ -62,9 +63,9 @@ public class TabsHeader extends AbstractWidget {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
         double oldScrollPosition = scrollPosition;
-        scrollPosition += delta / 2.0;
+        scrollPosition += deltaY / 2.0;
 
         int index = (int) scrollPosition;
         if (index != (int) oldScrollPosition) {
@@ -75,7 +76,7 @@ public class TabsHeader extends AbstractWidget {
             return true;
         }
 
-        return super.mouseScrolled(mouseX, mouseY, delta);
+        return super.mouseScrolled(mouseX, mouseY, deltaX, deltaY);
     }
 
     public void resize(int width) {

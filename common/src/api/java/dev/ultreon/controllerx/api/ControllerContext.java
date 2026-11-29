@@ -3,7 +3,7 @@ package dev.ultreon.controllerx.api;
 import dev.ultreon.controllerx.api.config.IConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -17,10 +17,10 @@ public abstract class ControllerContext {
     private static final Map<Predicate<Minecraft>, ControllerContext> REGISTRY = new LinkedHashMap<>();
     private static volatile boolean frozen = false;
     public final IControllerMappings mappings = IControllerX.get().createMappings();
-    final ResourceLocation id;
+    final Identifier id;
     private IConfig config;
 
-    protected ControllerContext(ResourceLocation id) {
+    protected ControllerContext(Identifier id) {
         this.id = id;
     }
 
@@ -123,7 +123,7 @@ public abstract class ControllerContext {
 
     }
 
-    public ResourceLocation getLocation() {
+    public Identifier getLocation() {
         return id;
     }
 }

@@ -18,6 +18,7 @@ import dev.ultreon.controllerx.gui.ControllerToast;
 import dev.ultreon.controllerx.gui.widget.ItemSlot;
 import dev.ultreon.controllerx.injection.CreativeModeInventoryScreenInjection;
 import dev.ultreon.controllerx.api.input.keyboard.keyboard.KeyboardLayout;
+import dev.ultreon.controllerx.mixin.accessors.KeyMappingAccessor;
 import dev.ultreon.controllerx.mixin.accessors.ScreenAccessor;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -30,19 +31,22 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-import net.minecraft.client.player.Input;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.entity.player.Input;
+import net.minecraft.world.phys.Vec2;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2f;
+import org.lwjgl.sdl.SDLKeycode;
 
 import java.time.Duration;
 
-public class ControllerInput extends Input implements IControllerInput {
+public class ControllerInput extends KeyboardInput implements IControllerInput {
     @ApiStatus.Internal public static boolean moddedMappingsLoaded = false;
     private final Vector2f leftStick = new Vector2f();
     private final Vector2f rightStick = new Vector2f();
@@ -71,6 +75,7 @@ public class ControllerInput extends Input implements IControllerInput {
     private final IControllerBackend backend = ControllerX.get().getBackend();
 
     public ControllerInput(ControllerX mod) {
+        super(Minecraft.getInstance().options);
         this.mod = mod;
 
         pollEvents();
@@ -97,55 +102,54 @@ public class ControllerInput extends Input implements IControllerInput {
         if ((ControllerContext.get()) instanceof InGameControllerContext context) {
             LocalPlayer player = context.player();
 
-            leftImpulse = -context.movePlayer.getAction().get2DValue().x;
-            forwardImpulse = -context.movePlayer.getAction().get2DValue().y;
+            moveVector = new Vec2(-context.movePlayer.getAction().get2DValue().x, -context.movePlayer.getAction().get2DValue().y);
 
-            player.setXRot(Mth.clamp((float) (player.getXRot() + context.lookPlayer.getAction().get2DValue().y * mc.options.sensitivity().get() * mc.getDeltaFrameTime() * 10), -90, 90));
-            player.setYRot((float) (player.getYRot() + context.lookPlayer.getAction().get2DValue().x * mc.options.sensitivity().get() * mc.getDeltaFrameTime() * 10));
+            player.setXRot(Mth.clamp((float) (player.getXRot() + context.lookPlayer.getAction().get2DValue().y * mc.options.sensitivity().get() * mc.getDeltaTracker().getGameTimeDeltaTicks() * 10), -90, 90));
+            player.setYRot((float) (player.getYRot() + context.lookPlayer.getAction().get2DValue().x * mc.options.sensitivity().get() * mc.getDeltaTracker().getGameTimeDeltaTicks() * 10));
 
-            jumping = context.jump.getAction().isPressed();
-            shiftKeyDown = context.sneak.getAction().isPressed();
+            this.keyPresses = new Input(false, false, false, false, context.jump.getAction().isPressed(), context.sneak.getAction().isPressed(), context.run.getAction().isPressed());
 
             if (context.itemLeft.getAction().isJustPressed()) GameApi.scrollHotbar(-1);
             if (context.itemRight.getAction().isJustPressed()) GameApi.scrollHotbar(1);
 
             for (KeyMapping keyMapping : mc.options.keyMappings) {
                 ControllerAction<?> shouldClick = actionFromKeyMap(mc, keyMapping);
+                KeyMappingAccessor keyMappingAccessor = (KeyMappingAccessor) keyMapping;
+
                 if (shouldClick == null) continue;
+
+                // Inventory is a toggle: queue one click per press. Holding the button must not
+                // queue more clicks, or the press that closes the menu would reopen it.
+                if (keyMapping == mc.options.keyInventory) {
+                    if (shouldClick.isJustPressed()) {
+                        KeyMapping.click(keyMappingAccessor.getKey());
+                    }
+                    continue;
+                }
 
                 if (shouldClick.isPressed()) {
                     keyMapping.setDown(true);
 
-                    if (keyMapping.key.getType() == InputConstants.Type.KEYSYM ||
-                            keyMapping.key.getType() == InputConstants.Type.MOUSE && shouldClick.isJustPressed()) {
-                        keyMapping.clickCount++;
+                    if (keyMappingAccessor.getKey().getType() == InputConstants.Type.KEYBOARD ||
+                            keyMappingAccessor.getKey().getType() == InputConstants.Type.MOUSE && shouldClick.isJustPressed()) {
+                        keyMappingAccessor.setClickCount(keyMappingAccessor.getClickCount() + 1);
                     }
                 }
 
                 if (shouldRelease(mc, keyMapping)) {
                     keyMapping.setDown(false);
-                    keyMapping.clickCount = 0;
+                    keyMappingAccessor.setClickCount(0);
                 }
             }
 
             if (context.gameMenu.getAction().isJustPressed()) {
-                mc.setScreen(new PauseScreen(true));
+                mc.gui.setScreen(new PauseScreen(true));
             }
         } else {
             leftStick.set(0, 0);
             rightStick.set(0, 0);
-            forwardImpulse = 0;
-            leftImpulse = 0;
-            jumping = false;
-            shiftKeyDown = false;
-        }
-        LocalPlayer player = mc.player;
-        if (player != null) {
-            float sneakingSpeed = Mth.clamp(0.3F + EnchantmentHelper.getSneakingSpeedBonus(player), 0.0F, 1.0F);
-            if (player.isMovingSlowly()) {
-                forwardImpulse *= sneakingSpeed;
-                leftImpulse *= sneakingSpeed;
-            }
+            keyPresses = new Input(false, false, false, false, false, false, false);
+            moveVector = new Vec2(0, 0);
         }
     }
 
@@ -211,7 +215,7 @@ public class ControllerInput extends Input implements IControllerInput {
         if (context instanceof ChatControllerContext ctx) handleChat(screen, ctx);
         if (!(context instanceof MenuControllerContext ctx)) return;
 
-        if (ctx.closeInventory.getAction().isJustPressed()) {
+        if (player != null && ctx.closeInventory.getAction().isJustPressed()) {
             player.closeContainer();
             return;
         }
@@ -267,29 +271,30 @@ public class ControllerInput extends Input implements IControllerInput {
             }
         }
 
-        float axisValue = ctx.scrollY.getAction().getAxisValue();
-        if (axisValue != 0) {
-            axisValue = -axisValue;
+        float axisValueX = ctx.scrollX.getAction().getAxisValue();
+        float axisValueY = ctx.scrollY.getAction().getAxisValue();
+        if (axisValueY != 0) {
+            axisValueY = -axisValueY;
             GuiEventListener focused = screen.getFocused();
             if (focused instanceof Tabs widget) {
-                screen.mouseScrolled(widget.getX(), widget.getY() + 21, axisValue);
+                screen.mouseScrolled(widget.getX(), widget.getY() + 21, axisValueX, axisValueY);
             } else if (focused instanceof LayoutElement widget) {
-                screen.mouseScrolled(widget.getX(), widget.getY(), axisValue);
+                screen.mouseScrolled(widget.getX(), widget.getY(), axisValueX, axisValueY);
             } else if (focused instanceof AbstractSelectionList<?> list) {
-                screen.mouseScrolled(list.x0, list.y0, axisValue);
+                screen.mouseScrolled(list.getX(), list.getY(), axisValueX, axisValueY);
             } else if (focused != null) {
-                screen.mouseScrolled(0, 0, axisValue);
+                screen.mouseScrolled(0, 0, axisValueX, axisValueY);
             } else for (GuiEventListener widget : screen.children()) {
                 if (widget instanceof LayoutElement w && widget.isFocused()) {
-                    screen.mouseScrolled(w.getX(), w.getY(), axisValue);
+                    screen.mouseScrolled(w.getX(), w.getY(), axisValueX, axisValueY);
                 } else if (widget instanceof ContainerEventHandler container && container.isFocused()) {
                     if (container instanceof LayoutElement w) {
-                        screen.mouseScrolled(w.getX(), w.getY(), axisValue);
+                        screen.mouseScrolled(w.getX(), w.getY(), axisValueX, axisValueY);
                     } else {
-                        screen.mouseScrolled(0, 0, axisValue);
+                        screen.mouseScrolled(0, 0, axisValueX, axisValueY);
                     }
                 } else if (widget.isFocused()) {
-                    screen.mouseScrolled(0, 0, axisValue);
+                    screen.mouseScrolled(0, 0, axisValueX, axisValueY);
                 }
             }
         }
@@ -348,12 +353,33 @@ public class ControllerInput extends Input implements IControllerInput {
         }
     }
 
-    private static boolean release(Screen screen, int esc) {
-        return screen.keyReleased(esc, 0, 0);
+    /**
+     * Minecraft 26.3 uses the first {@link KeyEvent} component for the SDL scancode
+     * and the second one for the SDL keycode. Screen navigation reads the keycode,
+     * so passing 0 there made all synthetic D-pad/stick navigation no-ops even
+     * though activation and escape worked.
+     */
+    private static KeyEvent keyEvent(int scancode) {
+        int keycode = switch (scancode) {
+            case InputConstants.KEY_TAB -> SDLKeycode.SDLK_TAB;
+            case InputConstants.KEY_RETURN -> SDLKeycode.SDLK_RETURN;
+            case InputConstants.KEY_SPACE -> SDLKeycode.SDLK_SPACE;
+            case InputConstants.KEY_ESCAPE -> SDLKeycode.SDLK_ESCAPE;
+            case InputConstants.KEY_UP -> SDLKeycode.SDLK_UP;
+            case InputConstants.KEY_DOWN -> SDLKeycode.SDLK_DOWN;
+            case InputConstants.KEY_LEFT -> SDLKeycode.SDLK_LEFT;
+            case InputConstants.KEY_RIGHT -> SDLKeycode.SDLK_RIGHT;
+            default -> 0;
+        };
+        return new KeyEvent(scancode, keycode, 0);
     }
 
-    private static boolean press(Screen screen, int esc) {
-        return screen.keyPressed(esc, 0, 0);
+    private static boolean release(Screen screen, int scancode) {
+        return screen.keyReleased(keyEvent(scancode));
+    }
+
+    private static boolean press(Screen screen, int scancode) {
+        return screen.keyPressed(keyEvent(scancode));
     }
 
     private void handleChat(Screen screen, ChatControllerContext chatContext) {
@@ -369,8 +395,8 @@ public class ControllerInput extends Input implements IControllerInput {
 
                     val.setValue(input);
                 }, () -> {
-                    assert Minecraft.getInstance().screen != null;
-                    press(Minecraft.getInstance().screen, InputConstants.KEY_RETURN);
+                    assert Minecraft.getInstance().gui.screen() != null;
+                    press(Minecraft.getInstance().gui.screen(), InputConstants.KEY_RETURN);
                 });
             } else {
                 ControllerX.LOGGER.warn("Chat screen does not contain any edit boxes.");
@@ -497,17 +523,16 @@ public class ControllerInput extends Input implements IControllerInput {
         connected = controller;
 
         ControllerEvent.CONTROLLER_CONNECTED.invoker().onConnectionStatus(connected);
-        Minecraft.getInstance().getToasts().addToast(new ControllerToast(Icon.AnyJoyStick, Component.translatable("controllerx.toast.controller_connected.title"), Component.translatable("controllerx.toast.controller_connected.description", controller.name())).hideIn(Duration.ofSeconds(5)));
+        Minecraft.getInstance().gui.toastManager().addToast(new ControllerToast(Icon.AnyJoyStick, Component.translatable("controllerx.toast.controller_connected.title"), Component.translatable("controllerx.toast.controller_connected.description", controller.name())));
 
         ControllerX.LOGGER.info("Controller {} connected", controller.name());
     }
 
     public void unsetController() {
-        if (0 != connected.deviceIndex()) return;
+        if (connected == null) return;
 
-        Minecraft.getInstance().getToasts().addToast(new ControllerToast(Icon.AnyJoyStick, Component.translatable("controllerx.toast.controller_disconnected.title"), Component.translatable("controllerx.toast.controller_disconnected.description", connected.name())).hideIn(Duration.ofSeconds(5)));
+        Minecraft.getInstance().gui.toastManager().addToast(new ControllerToast(Icon.AnyJoyStick, Component.translatable("controllerx.toast.controller_disconnected.title"), Component.translatable("controllerx.toast.controller_disconnected.description", connected.name())));
 
-        connected = null;
         connected = null;
 
         ControllerEvent.CONTROLLER_DISCONNECTED.invoker().onConnectionStatus(connected);

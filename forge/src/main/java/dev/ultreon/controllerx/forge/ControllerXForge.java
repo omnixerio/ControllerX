@@ -1,4 +1,4 @@
-package dev.ultreon.controllerx.forge;
+package dev.ultreon.controllerx.neoforge;
 
 import dev.architectury.platform.forge.EventBuses;
 import dev.architectury.utils.Env;

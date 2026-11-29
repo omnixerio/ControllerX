@@ -3,8 +3,8 @@ package dev.ultreon.controllerx.config.gui;
 import com.google.common.base.CaseFormat;
 import com.google.common.base.Preconditions;
 import dev.ultreon.controllerx.config.Config;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
@@ -76,8 +76,8 @@ public abstract class ConfigEntry<T> {
     public AbstractWidget createButton(Config options, int x, int y, int width) {
         return new AbstractWidget(x, y, width, 20, getDescription()) {
             @Override
-            public void renderWidget(@NotNull GuiGraphics gfx, int i, int j, float f) {
-                gfx.drawCenteredString(Minecraft.getInstance().font, getDescription(), getX() + width / 2, getY() + (height / 2 - 5), 0xffffffff);
+            public void extractWidgetRenderState(@NotNull GuiGraphicsExtractor gfx, int i, int j, float f) {
+                gfx.textRenderer().accept(TextAlignment.CENTER, getX() + width / 2, getY() + (height / 2 - 5), getDescription());
             }
 
             @Override

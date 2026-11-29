@@ -4,57 +4,54 @@ import dev.ultreon.controllerx.Config;
 import dev.ultreon.controllerx.ControllerX;
 import dev.ultreon.controllerx.api.input.*;
 import dev.ultreon.controllerx.input.ControllerInput;
-import io.github.libsdl4j.api.SdlSubSystemConst;
-import io.github.libsdl4j.api.gamecontroller.SDL_GameController;
-import io.github.libsdl4j.api.gamecontroller.SDL_GameControllerAxis;
-import io.github.libsdl4j.api.gamecontroller.SDL_GameControllerButton;
 import org.intellij.lang.annotations.MagicConstant;
+import org.lwjgl.sdl.SDLGamepad;
+import org.lwjgl.sdl.SDLStdinc;
 
+import java.nio.IntBuffer;
 import java.util.BitSet;
 
-import static io.github.libsdl4j.api.Sdl.SDL_Init;
-import static io.github.libsdl4j.api.Sdl.SDL_Quit;
-import static io.github.libsdl4j.api.event.SdlEventsConst.SDL_PRESSED;
-import static io.github.libsdl4j.api.gamecontroller.SdlGamecontroller.*;
+import static org.lwjgl.sdl.SDLGamepad.*;
+import static org.lwjgl.sdl.SDLInit.*;
 
 public class SdlControllerBackend implements IControllerBackend {
-    private SDL_GameController sdlController = null;
-    private SdlController connected = null;
+    private long sdlController;
+    private SdlController connected;
     private ControllerInput input;
 
-    private final BitSet pressedButtons = new BitSet(SDL_GameControllerButton.SDL_CONTROLLER_BUTTON_MAX);
+    private final BitSet pressedButtons = new BitSet(SDL_GAMEPAD_BUTTON_COUNT);
 
-    public @MagicConstant(valuesFromClass = SDL_GameControllerAxis.class) int sdlAxis(ControllerSignedFloat axis) {
+    public @MagicConstant(valuesFromClass = SDLGamepad.class) int sdlAxis(ControllerSignedFloat axis) {
         return switch (axis) {
-            case LeftTrigger -> SDL_GameControllerAxis.SDL_CONTROLLER_AXIS_TRIGGERLEFT;
-            case RightTrigger -> SDL_GameControllerAxis.SDL_CONTROLLER_AXIS_TRIGGERRIGHT;
-            case LeftStickX -> SDL_GameControllerAxis.SDL_CONTROLLER_AXIS_LEFTX;
-            case LeftStickY -> SDL_GameControllerAxis.SDL_CONTROLLER_AXIS_LEFTY;
-            case RightStickX -> SDL_GameControllerAxis.SDL_CONTROLLER_AXIS_RIGHTX;
-            case RightStickY -> SDL_GameControllerAxis.SDL_CONTROLLER_AXIS_RIGHTY;
-            default -> SDL_GameControllerAxis.SDL_CONTROLLER_AXIS_INVALID;
+            case LeftTrigger -> SDL_GAMEPAD_AXIS_LEFT_TRIGGER;
+            case RightTrigger -> SDL_GAMEPAD_AXIS_RIGHT_TRIGGER;
+            case LeftStickX -> SDL_GAMEPAD_AXIS_LEFTX;
+            case LeftStickY -> SDL_GAMEPAD_AXIS_LEFTY;
+            case RightStickX -> SDL_GAMEPAD_AXIS_RIGHTX;
+            case RightStickY -> SDL_GAMEPAD_AXIS_RIGHTY;
+            default -> SDL_GAMEPAD_AXIS_INVALID;
         };
     }
 
-    public @MagicConstant(valuesFromClass = SDL_GameControllerButton.class) int sdlButton(ControllerBoolean button) {
+    public @MagicConstant(valuesFromClass = SDLGamepad.class) int sdlButton(ControllerBoolean button) {
         return switch (button) {
-            case A -> SDL_GameControllerButton.SDL_CONTROLLER_BUTTON_A;
-            case B -> SDL_GameControllerButton.SDL_CONTROLLER_BUTTON_B;
-            case X -> SDL_GameControllerButton.SDL_CONTROLLER_BUTTON_X;
-            case Y -> SDL_GameControllerButton.SDL_CONTROLLER_BUTTON_Y;
-            case Back -> SDL_GameControllerButton.SDL_CONTROLLER_BUTTON_BACK;
-            case Start -> SDL_GameControllerButton.SDL_CONTROLLER_BUTTON_START;
-            case Guide -> SDL_GameControllerButton.SDL_CONTROLLER_BUTTON_GUIDE;
-            case Touchpad -> SDL_GameControllerButton.SDL_CONTROLLER_BUTTON_TOUCHPAD;
-            case DpadLeft -> SDL_GameControllerButton.SDL_CONTROLLER_BUTTON_DPAD_LEFT;
-            case DpadRight -> SDL_GameControllerButton.SDL_CONTROLLER_BUTTON_DPAD_RIGHT;
-            case DpadUp -> SDL_GameControllerButton.SDL_CONTROLLER_BUTTON_DPAD_UP;
-            case DpadDown -> SDL_GameControllerButton.SDL_CONTROLLER_BUTTON_DPAD_DOWN;
-            case LeftStickClick -> SDL_GameControllerButton.SDL_CONTROLLER_BUTTON_LEFTSTICK;
-            case RightStickClick -> SDL_GameControllerButton.SDL_CONTROLLER_BUTTON_RIGHTSTICK;
-            case LeftShoulder -> SDL_GameControllerButton.SDL_CONTROLLER_BUTTON_LEFTSHOULDER;
-            case RightShoulder -> SDL_GameControllerButton.SDL_CONTROLLER_BUTTON_RIGHTSHOULDER;
-            default -> SDL_GameControllerButton.SDL_CONTROLLER_BUTTON_INVALID;
+            case A -> SDL_GAMEPAD_BUTTON_SOUTH;
+            case B -> SDL_GAMEPAD_BUTTON_EAST;
+            case X -> SDL_GAMEPAD_BUTTON_WEST;
+            case Y -> SDL_GAMEPAD_BUTTON_NORTH;
+            case Back -> SDL_GAMEPAD_BUTTON_BACK;
+            case Start -> SDL_GAMEPAD_BUTTON_START;
+            case Guide -> SDL_GAMEPAD_BUTTON_GUIDE;
+            case Touchpad -> SDL_GAMEPAD_BUTTON_TOUCHPAD;
+            case DpadLeft -> SDL_GAMEPAD_BUTTON_DPAD_LEFT;
+            case DpadRight -> SDL_GAMEPAD_BUTTON_DPAD_RIGHT;
+            case DpadUp -> SDL_GAMEPAD_BUTTON_DPAD_UP;
+            case DpadDown -> SDL_GAMEPAD_BUTTON_DPAD_DOWN;
+            case LeftStickClick -> SDL_GAMEPAD_BUTTON_LEFT_STICK;
+            case RightStickClick -> SDL_GAMEPAD_BUTTON_RIGHT_STICK;
+            case LeftShoulder -> SDL_GAMEPAD_BUTTON_LEFT_SHOULDER;
+            case RightShoulder -> SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER;
+            default -> SDL_GAMEPAD_BUTTON_INVALID;
         };
     }
 
@@ -64,8 +61,8 @@ public class SdlControllerBackend implements IControllerBackend {
             input = ControllerX.get().input;
             if (input == null) return;
         }
-        
-        SDL_GameControllerUpdate();
+
+        SDL_UpdateGamepads();
 
         if (ControllerX.get().input != null) {
             ControllerBoolean.pollAll();
@@ -77,13 +74,16 @@ public class SdlControllerBackend implements IControllerBackend {
                 return;
         }
 
-        if (!SDL_GameControllerGetAttached(sdlController)) {
+        if (!SDL_GamepadConnected(sdlController)) {
+            SDL_CloseGamepad(sdlController);
+            sdlController = 0;
+            connected = null;
             input.unsetController();
             return;
         }
 
-        for (@MagicConstant(valuesFromClass = SDL_GameControllerButton.class) int idx = SDL_GameControllerButton.SDL_CONTROLLER_BUTTON_A; idx < SDL_GameControllerButton.SDL_CONTROLLER_BUTTON_MAX; idx++) {
-            boolean pressed = SDL_GameControllerGetButton(connected.sdlController(), idx) == SDL_PRESSED;
+        for (int idx = SDL_GAMEPAD_BUTTON_SOUTH; idx < SDL_GAMEPAD_BUTTON_COUNT; idx++) {
+            boolean pressed = SDL_GetGamepadButton(connected.sdlController(), idx);
             pressedButtons.set(idx, pressed);
 
             if (pressed) {
@@ -94,9 +94,9 @@ public class SdlControllerBackend implements IControllerBackend {
 
     @Override
     public Float getAxis(ControllerSignedFloat controllerAxis) {
-        @MagicConstant(valuesFromClass = SDL_GameControllerAxis.class) int axis = sdlAxis(controllerAxis);
-        if (axis == SDL_GameControllerAxis.SDL_CONTROLLER_AXIS_INVALID) return null;
-        float v = SDL_GameControllerGetAxis(sdlController, axis) / 32767f;
+        @MagicConstant(valuesFromClass = SDLGamepad.class) int axis = sdlAxis(controllerAxis);
+        if (axis == SDL_GAMEPAD_AXIS_INVALID || sdlController == 0) return null;
+        float v = SDL_GetGamepadAxis(sdlController, axis) / 32767f;
 
         float deadZone = Config.get().axisDeadZone;
         int sign = v > 0 ? 1 : -1;
@@ -115,7 +115,8 @@ public class SdlControllerBackend implements IControllerBackend {
     @Override
     public boolean getButton(ControllerBoolean button) {
         int idx = sdlButton(button);
-        boolean pressed = SDL_GameControllerGetButton(sdlController, idx) == SDL_PRESSED;
+        if (idx < 0 || sdlController == 0) return false;
+        boolean pressed = SDL_GetGamepadButton(sdlController, idx);
 
         if (ControllerX.get().getInputType() == InputType.CONTROLLER) return pressed;
 
@@ -124,22 +125,32 @@ public class SdlControllerBackend implements IControllerBackend {
 
     @Override
     public boolean isConnected() {
-        return SDL_GameControllerGetAttached(sdlController);
+        return sdlController != 0 && SDL_GamepadConnected(sdlController);
     }
 
     @Override
     public IController getController(int deviceIndex) {
-        sdlController = SDL_GameControllerOpen(deviceIndex);
-        if (sdlController == null) return null;
+        IntBuffer gamepads = SDL_GetGamepads();
+        if (gamepads == null) return null;
 
-        short productId = SDL_GameControllerGetProduct(sdlController);
-        short vendorId = SDL_GameControllerGetVendor(sdlController);
-        String name = SDL_GameControllerName(sdlController);
-        String mapping = SDL_GameControllerMapping(sdlController);
+        try {
+            if (deviceIndex < 0 || deviceIndex >= gamepads.remaining()) return null;
 
-        SdlController controller = new SdlController(sdlController, deviceIndex, productId, vendorId, name, mapping);
-        connected = controller;
-        return controller;
+            int instanceId = gamepads.get(deviceIndex);
+            sdlController = SDL_OpenGamepad(instanceId);
+            if (sdlController == 0) return null;
+
+            short productId = SDL_GetGamepadProduct(sdlController);
+            short vendorId = SDL_GetGamepadVendor(sdlController);
+            String name = SDL_GetGamepadName(sdlController);
+            String mapping = SDL_GetGamepadMapping(sdlController);
+
+            SdlController controller = new SdlController(sdlController, deviceIndex, instanceId, productId, vendorId, name, mapping);
+            connected = controller;
+            return controller;
+        } finally {
+            SDLStdinc.SDL_free(gamepads);
+        }
     }
 
     @Override
@@ -149,11 +160,15 @@ public class SdlControllerBackend implements IControllerBackend {
 
     @Override
     public void init() {
-        SDL_Init(SdlSubSystemConst.SDL_INIT_EVENTS | SdlSubSystemConst.SDL_INIT_GAMECONTROLLER | SdlSubSystemConst.SDL_INIT_JOYSTICK);
+        SDL_Init(SDL_INIT_EVENTS | SDL_INIT_GAMEPAD | SDL_INIT_JOYSTICK);
     }
 
     @Override
     public void quit() {
+        if (sdlController != 0) {
+            SDL_CloseGamepad(sdlController);
+            sdlController = 0;
+        }
         SDL_Quit();
     }
 }

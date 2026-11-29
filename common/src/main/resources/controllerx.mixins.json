@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "package": "dev.ultreon.controllerx.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "minVersion": "0.8",
+  "client": [
+    "accessors.AbstractContainerScreenAccessor",
+    "accessors.ChatComponentAccessor",
+    "accessors.KeyMappingAccessor"
+  ],
+  "mixins": [
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

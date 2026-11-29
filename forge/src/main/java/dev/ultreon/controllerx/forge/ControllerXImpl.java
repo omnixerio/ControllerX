@@ -1,4 +1,4 @@
-package dev.ultreon.controllerx.forge;
+package dev.ultreon.controllerx.neoforge;
 
 import dev.architectury.utils.Env;
 import dev.architectury.utils.EnvExecutor;

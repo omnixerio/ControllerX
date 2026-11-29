@@ -1,38 +1,33 @@
 package dev.ultreon.controllerx.gui.widget;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import dev.ultreon.controllerx.ControllerX;
-import net.minecraft.Util;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.ApiStatus;
 
 @ApiStatus.Experimental
 public class Keycap extends Button {
-    private static final ResourceLocation TEXTURE = ControllerX.res("textures/gui/keycap.png");
-    private static final ResourceLocation TEXTURE_SEL = ControllerX.res("textures/gui/keycap_sel.png");
-    private boolean selected;
+    private static final Identifier TEXTURE = ControllerX.res("keycap");
+    private static final Identifier TEXTURE_SEL = ControllerX.res("keycap_sel");
 
-    public Keycap(int x, int y, Key key, Button.OnPress onPress) {
-        super(x, y, key.width(), key.height(), Component.literal(key.toString()), onPress, supplier -> Component.empty());
+    static {
+        ControllerX.res("textures/gui/keycap_sel.png");
     }
 
+    public Keycap(int x, int y, Key key, Button.OnPress onPress) {
+        super(x, y, key.width(), key.height(), Component.literal(key.toString()), onPress, _ -> Component.empty());
+    }
+    
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        Minecraft minecraft = Minecraft.getInstance();
-        guiGraphics.setColor(1.0F, 1.0F, 1.0F, alpha);
-        RenderSystem.enableBlend();
-        RenderSystem.enableDepthTest();
+    public void extractContents(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
+        gfx.blitSprite(RenderPipelines.GUI_TEXTURED, isHoveredOrFocused() ? TEXTURE_SEL : TEXTURE, getX(), getY(), getWidth(), getHeight(), alpha);
 
-        guiGraphics.blitNineSliced(TEXTURE, getX(), getY(), getWidth(), getHeight(), 4, 4, 16, 16, 0, getTextureY());
-        guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-
-        int color = active ? 0xffffff : 0xa0a0a0;
-        renderString(guiGraphics, minecraft.font, color | Mth.ceil(alpha * 255.0F) << 24);
+        extractScrollingStringOverContents(gfx.textRenderer(), message, 2);
     }
 
     public enum Key {
@@ -274,7 +269,4 @@ public class Keycap extends Button {
         }
     }
 
-    private int getTextureY() {
-        return (isHoveredOrFocused() ? 0 : 1) * 16;
-    }
 }

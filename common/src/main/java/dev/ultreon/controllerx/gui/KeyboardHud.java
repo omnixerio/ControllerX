@@ -4,9 +4,11 @@ import dev.ultreon.controllerx.Config;
 import dev.ultreon.controllerx.ControllerX;
 import dev.ultreon.controllerx.KeyMappingIcon;
 import dev.ultreon.controllerx.api.input.InputType;
+import dev.ultreon.controllerx.mixin.accessors.KeyMappingAccessor;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
@@ -20,7 +22,7 @@ public class KeyboardHud {
         VISIBLE_MAPPINGS.add(mapping);
     }
 
-    public void render(GuiGraphics gfx, float ignoredPartialTicks) {
+    public void extractRenderState(GuiGraphicsExtractor gfx, float ignoredPartialTicks) {
         if (ControllerX.get().getInputType() != InputType.KEYBOARD_AND_MOUSE) return;
         if (!Config.get().enableKeyboardHud) return;
 
@@ -35,23 +37,22 @@ public class KeyboardHud {
         var side = Side.LEFT;
 
         for (KeyMapping mapping : VISIBLE_MAPPINGS) {
-            KeyMappingIcon icon = KeyMappingIcon.byKey(mapping.key);
+            KeyMappingIcon icon = KeyMappingIcon.byKey(((KeyMappingAccessor)mapping).getKey());
             if (icon == null || mapping.isUnbound()) continue;
 
             int x = side == Side.LEFT ? 4 : width() - 12 - icon.width;
             int y = height() - (side == Side.LEFT ? leftY : rightY);
 
-            icon.render(gfx, x, y);
+            icon.extractRenderState(gfx, x, y);
 
             MutableComponent name = Component.translatable(mapping.getName());
             if (side == Side.LEFT) {
-                gfx.drawString(Minecraft.getInstance().font, name, 12 + icon.width, height() - leftY - 3 + icon.height / 2, 0xFFFFFF);
+                gfx.textRenderer().accept(TextAlignment.LEFT, 12 + icon.width, height() - leftY - 3 + icon.height / 2, name);
 
                 leftY += 4 + icon.height;
                 side = Side.RIGHT;
             } else {
-                int textRightX = width() - 20 - icon.width - Minecraft.getInstance().font.width(name);
-                gfx.drawString(Minecraft.getInstance().font, name, textRightX, height() - rightY - 3 + icon.height / 2, 0xFFFFFF);
+                gfx.textRenderer().accept(TextAlignment.RIGHT, width() - 20, height() - rightY - 3 + icon.height / 2, name);
 
                 rightY += 4 + icon.height;
                 side = Side.LEFT;

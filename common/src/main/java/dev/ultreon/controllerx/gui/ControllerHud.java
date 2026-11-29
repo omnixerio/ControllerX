@@ -5,12 +5,13 @@ import dev.ultreon.controllerx.api.ControllerContext;
 import dev.ultreon.controllerx.api.IControllerMapping;
 import dev.ultreon.controllerx.input.ControllerInput;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.TextAlignment;
 
 public class ControllerHud {
     private final ControllerInput input = ControllerX.get().input;
 
-    public void render(GuiGraphics gfx, float ignoredPartialTicks) {
+    public void extractRenderState(GuiGraphicsExtractor gfx, float ignoredPartialTicks) {
         ControllerContext ctx = ControllerContext.get();
 
         if (ctx == null) return;
@@ -29,16 +30,13 @@ public class ControllerHud {
             IControllerMapping.Side side = mapping.getSide();
             int x = side == IControllerMapping.Side.LEFT ? 4 + ctx.getLeftXOffset() : width() - 24 - ctx.getRightXOffset();
             int y = height() - (side == IControllerMapping.Side.LEFT ? leftY : rightY);
-            mapping.getAction().getMapping().getIcon().render(gfx, x, y);
+            mapping.getAction().getMapping().getIcon().extractRenderState(gfx, x, y);
 
             if (side == IControllerMapping.Side.LEFT) {
-                gfx.drawString(Minecraft.getInstance().font, mapping.getName(), 28 + ctx.getLeftXOffset(), height() - leftY + 4, 0xFFFFFF);
-
+                gfx.textRenderer().accept(TextAlignment.LEFT, 28 + ctx.getLeftXOffset(), height() - leftY + 4, mapping.getName());
                 leftY += 20;
             } else {
-                int textRightX = width() - 28 - Minecraft.getInstance().font.width(mapping.getName());
-                gfx.drawString(Minecraft.getInstance().font, mapping.getName(), textRightX - ctx.getRightXOffset(), height() - rightY + 4, 0xFFFFFF);
-
+                gfx.textRenderer().accept(TextAlignment.RIGHT, width() - 28 - ctx.getRightXOffset(), height() - rightY + 4, mapping.getName());
                 rightY += 20;
             }
         }

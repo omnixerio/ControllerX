@@ -1,9 +1,9 @@
 package dev.ultreon.controllerx;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 
 public enum KeyMappingIcon {
     ESC(0, 0),
@@ -129,7 +129,7 @@ public enum KeyMappingIcon {
     MOUSE_SCROLL(96, -1),
     POWER;
 
-    private static final ResourceLocation TEXTURE = ControllerX.res("textures/gui/icons.png");
+    private static final Identifier TEXTURE = ControllerX.res("textures/gui/icons.png");
     public final int u;
     public final int v;
     public final int width;
@@ -217,121 +217,121 @@ public enum KeyMappingIcon {
         };
     }
 
-    public void render(GuiGraphics gfx, int x, int y) {
+    public void extractRenderState(GuiGraphicsExtractor gfx, int x, int y) {
         if (this == POWER) {
-            gfx.blit(TEXTURE, x, y, 16, 16, 240, 336, 16, 16, 544, 384);
+            gfx.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 16, 16, 240, 336, 16, 16, 544, 384);
             return;
         }
 
         if (v == 127) {
-            gfx.blit(TEXTURE, x, y, 16, 16, u - 272 + 128, 48, width, height, 544, 384);
+            gfx.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 16, 16, u - 272 + 128, 48, width, height, 544, 384);
             return;
         }
 
-        gfx.blit(TEXTURE, x, y, width, height, u, v, width, height, 544, 384);
+        gfx.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, width, height, u, v, width, height, 544, 384);
     }
 
     public static KeyMappingIcon byKey(InputConstants.Key key) {
         if (key.getType() == InputConstants.Type.MOUSE) {
             return switch (key.getValue()) {
-                case GLFW.GLFW_MOUSE_BUTTON_1 -> MOUSE_LEFT;
-                case GLFW.GLFW_MOUSE_BUTTON_2 -> MOUSE_RIGHT;
-                case GLFW.GLFW_MOUSE_BUTTON_3 -> MOUSE_MIDDLE;
+                case InputConstants.MOUSE_BUTTON_LEFT -> MOUSE_LEFT;
+                case InputConstants.MOUSE_BUTTON_RIGHT -> MOUSE_RIGHT;
+                case InputConstants.MOUSE_BUTTON_MIDDLE -> MOUSE_MIDDLE;
                 default -> MOUSE;
             };
         }
-        if (key.getType() != InputConstants.Type.KEYSYM) {
+        if (key.getType() != InputConstants.Type.KEYBOARD) {
             return null;
         }
 
         return switch (key.getValue()) {
-            case GLFW.GLFW_KEY_ESCAPE -> ESC;
-            case GLFW.GLFW_KEY_F1 -> F1;
-            case GLFW.GLFW_KEY_F2 -> F2;
-            case GLFW.GLFW_KEY_F3 -> F3;
-            case GLFW.GLFW_KEY_F4 -> F4;
-            case GLFW.GLFW_KEY_F5 -> F5;
-            case GLFW.GLFW_KEY_F6 -> F6;
-            case GLFW.GLFW_KEY_F7 -> F7;
-            case GLFW.GLFW_KEY_F8 -> F8;
-            case GLFW.GLFW_KEY_F9 -> F9;
-            case GLFW.GLFW_KEY_F10 -> F10;
-            case GLFW.GLFW_KEY_F11 -> F11;
-            case GLFW.GLFW_KEY_F12 -> F12;
-            case GLFW.GLFW_KEY_GRAVE_ACCENT -> TILDE;
-            case GLFW.GLFW_KEY_1 -> KEY_1;
-            case GLFW.GLFW_KEY_2 -> KEY_2;
-            case GLFW.GLFW_KEY_3 -> KEY_3;
-            case GLFW.GLFW_KEY_4 -> KEY_4;
-            case GLFW.GLFW_KEY_5 -> KEY_5;
-            case GLFW.GLFW_KEY_6 -> KEY_6;
-            case GLFW.GLFW_KEY_7 -> KEY_7;
-            case GLFW.GLFW_KEY_8 -> KEY_8;
-            case GLFW.GLFW_KEY_9 -> KEY_9;
-            case GLFW.GLFW_KEY_0 -> KEY_0;
-            case GLFW.GLFW_KEY_MINUS -> MINUS;
-            case GLFW.GLFW_KEY_EQUAL -> EQUALS;
-            case GLFW.GLFW_KEY_BACKSPACE -> BACKSPACE;
-            case GLFW.GLFW_KEY_TAB -> TAB;
-            case GLFW.GLFW_KEY_INSERT -> INSERT;
-            case GLFW.GLFW_KEY_DELETE -> DELETE;
-            case GLFW.GLFW_KEY_RIGHT -> RIGHT;
-            case GLFW.GLFW_KEY_LEFT -> LEFT;
-            case GLFW.GLFW_KEY_DOWN -> DOWN;
-            case GLFW.GLFW_KEY_UP -> UP;
-            case GLFW.GLFW_KEY_PAGE_UP -> PAGE_UP;
-            case GLFW.GLFW_KEY_PAGE_DOWN -> PAGE_DOWN;
-            case GLFW.GLFW_KEY_HOME -> HOME;
-            case GLFW.GLFW_KEY_END -> END;
-            case GLFW.GLFW_KEY_CAPS_LOCK -> CAPS;
-            case GLFW.GLFW_KEY_SCROLL_LOCK -> SCROLL_LOCK;
-            case GLFW.GLFW_KEY_NUM_LOCK -> NUM_LOCK;
-            case GLFW.GLFW_KEY_PRINT_SCREEN -> PRINT;
-            case GLFW.GLFW_KEY_PAUSE -> PAUSE;
-            case GLFW.GLFW_KEY_BACKSLASH -> BACKSLASH;
-            case GLFW.GLFW_KEY_LEFT_BRACKET -> LEFT_BRACKET;
-            case GLFW.GLFW_KEY_RIGHT_BRACKET -> RIGHT_BRACKET;
-            case GLFW.GLFW_KEY_SEMICOLON -> SEMICOLON;
-            case GLFW.GLFW_KEY_COMMA -> COMMA;
-            case GLFW.GLFW_KEY_PERIOD -> PERIOD;
-            case GLFW.GLFW_KEY_SLASH -> SLASH;
-            case GLFW.GLFW_KEY_SPACE -> SPACE_SMALL;
-            case GLFW.GLFW_KEY_LEFT_SHIFT, GLFW.GLFW_KEY_RIGHT_SHIFT -> SHIFT;
-            case GLFW.GLFW_KEY_LEFT_CONTROL, GLFW.GLFW_KEY_RIGHT_CONTROL -> CTRL;
-            case GLFW.GLFW_KEY_LEFT_ALT, GLFW.GLFW_KEY_RIGHT_ALT -> ALT;
-            case GLFW.GLFW_KEY_LEFT_SUPER, GLFW.GLFW_KEY_RIGHT_SUPER -> WINDOWS;
-            case GLFW.GLFW_KEY_A -> A;
-            case GLFW.GLFW_KEY_B -> B;
-            case GLFW.GLFW_KEY_C -> C;
-            case GLFW.GLFW_KEY_D -> D;
-            case GLFW.GLFW_KEY_E -> E;
-            case GLFW.GLFW_KEY_F -> F;
-            case GLFW.GLFW_KEY_G -> G;
-            case GLFW.GLFW_KEY_H -> H;
-            case GLFW.GLFW_KEY_I -> I;
-            case GLFW.GLFW_KEY_J -> J;
-            case GLFW.GLFW_KEY_K -> K;
-            case GLFW.GLFW_KEY_L -> L;
-            case GLFW.GLFW_KEY_M -> M;
-            case GLFW.GLFW_KEY_N -> N;
-            case GLFW.GLFW_KEY_O -> O;
-            case GLFW.GLFW_KEY_P -> P;
-            case GLFW.GLFW_KEY_Q -> Q;
-            case GLFW.GLFW_KEY_R -> R;
-            case GLFW.GLFW_KEY_S -> S;
-            case GLFW.GLFW_KEY_T -> T;
-            case GLFW.GLFW_KEY_U -> U;
-            case GLFW.GLFW_KEY_V -> V;
-            case GLFW.GLFW_KEY_W -> W;
-            case GLFW.GLFW_KEY_X -> X;
-            case GLFW.GLFW_KEY_Y -> Y;
-            case GLFW.GLFW_KEY_Z -> Z;
-            case GLFW.GLFW_KEY_ENTER -> ENTER;
+            case InputConstants.KEY_ESCAPE -> ESC;
+            case InputConstants.KEY_F1 -> F1;
+            case InputConstants.KEY_F2 -> F2;
+            case InputConstants.KEY_F3 -> F3;
+            case InputConstants.KEY_F4 -> F4;
+            case InputConstants.KEY_F5 -> F5;
+            case InputConstants.KEY_F6 -> F6;
+            case InputConstants.KEY_F7 -> F7;
+            case InputConstants.KEY_F8 -> F8;
+            case InputConstants.KEY_F9 -> F9;
+            case InputConstants.KEY_F10 -> F10;
+            case InputConstants.KEY_F11 -> F11;
+            case InputConstants.KEY_F12 -> F12;
+            case InputConstants.KEY_GRAVE -> TILDE;
+            case InputConstants.KEY_1 -> KEY_1;
+            case InputConstants.KEY_2 -> KEY_2;
+            case InputConstants.KEY_3 -> KEY_3;
+            case InputConstants.KEY_4 -> KEY_4;
+            case InputConstants.KEY_5 -> KEY_5;
+            case InputConstants.KEY_6 -> KEY_6;
+            case InputConstants.KEY_7 -> KEY_7;
+            case InputConstants.KEY_8 -> KEY_8;
+            case InputConstants.KEY_9 -> KEY_9;
+            case InputConstants.KEY_0 -> KEY_0;
+            case InputConstants.KEY_MINUS -> MINUS;
+            case InputConstants.KEY_EQUALS -> EQUALS;
+            case InputConstants.KEY_BACKSPACE -> BACKSPACE;
+            case InputConstants.KEY_TAB -> TAB;
+            case InputConstants.KEY_INSERT -> INSERT;
+            case InputConstants.KEY_DELETE -> DELETE;
+            case InputConstants.KEY_RIGHT -> RIGHT;
+            case InputConstants.KEY_LEFT -> LEFT;
+            case InputConstants.KEY_DOWN -> DOWN;
+            case InputConstants.KEY_UP -> UP;
+            case InputConstants.KEY_PAGEUP -> PAGE_UP;
+            case InputConstants.KEY_PAGEDOWN -> PAGE_DOWN;
+            case InputConstants.KEY_HOME -> HOME;
+            case InputConstants.KEY_END -> END;
+            case InputConstants.KEY_CAPSLOCK -> CAPS;
+            case InputConstants.KEY_SCROLLLOCK -> SCROLL_LOCK;
+            case InputConstants.KEY_NUMLOCK -> NUM_LOCK;
+            case InputConstants.KEY_PRINTSCREEN -> PRINT;
+            case InputConstants.KEY_PAUSE -> PAUSE;
+            case InputConstants.KEY_BACKSLASH -> BACKSLASH;
+            case InputConstants.KEY_LBRACKET -> LEFT_BRACKET;
+            case InputConstants.KEY_RBRACKET -> RIGHT_BRACKET;
+            case InputConstants.KEY_SEMICOLON -> SEMICOLON;
+            case InputConstants.KEY_COMMA -> COMMA;
+            case InputConstants.KEY_PERIOD -> PERIOD;
+            case InputConstants.KEY_SLASH -> SLASH;
+            case InputConstants.KEY_SPACE -> SPACE_SMALL;
+            case InputConstants.KEY_LSHIFT, InputConstants.KEY_RSHIFT -> SHIFT;
+            case InputConstants.KEY_LCONTROL, InputConstants.KEY_RCONTROL -> CTRL;
+            case InputConstants.KEY_LALT, InputConstants.KEY_RALT -> ALT;
+            case InputConstants.KEY_LGUI, InputConstants.KEY_RGUI -> WINDOWS;
+            case InputConstants.KEY_A -> A;
+            case InputConstants.KEY_B -> B;
+            case InputConstants.KEY_C -> C;
+            case InputConstants.KEY_D -> D;
+            case InputConstants.KEY_E -> E;
+            case InputConstants.KEY_F -> F;
+            case InputConstants.KEY_G -> G;
+            case InputConstants.KEY_H -> H;
+            case InputConstants.KEY_I -> I;
+            case InputConstants.KEY_J -> J;
+            case InputConstants.KEY_K -> K;
+            case InputConstants.KEY_L -> L;
+            case InputConstants.KEY_M -> M;
+            case InputConstants.KEY_N -> N;
+            case InputConstants.KEY_O -> O;
+            case InputConstants.KEY_P -> P;
+            case InputConstants.KEY_Q -> Q;
+            case InputConstants.KEY_R -> R;
+            case InputConstants.KEY_S -> S;
+            case InputConstants.KEY_T -> T;
+            case InputConstants.KEY_U -> U;
+            case InputConstants.KEY_V -> V;
+            case InputConstants.KEY_W -> W;
+            case InputConstants.KEY_X -> X;
+            case InputConstants.KEY_Y -> Y;
+            case InputConstants.KEY_Z -> Z;
+            case InputConstants.KEY_RETURN -> ENTER;
             default -> EMPTY;
         };
     }
 
-    public ResourceLocation getTexture() {
+    public Identifier getTexture() {
         return ControllerX.res("textures/gui/icons.png");
     }
 }

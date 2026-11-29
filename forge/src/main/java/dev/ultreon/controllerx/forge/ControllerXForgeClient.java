@@ -1,4 +1,4 @@
-package dev.ultreon.controllerx.forge;
+package dev.ultreon.controllerx.neoforge;
 
 import dev.ultreon.controllerx.api.IControllerX;
 import dev.ultreon.controllerx.gui.screen.ControllerXConfigScreen;

@@ -11,7 +11,7 @@ import dev.ultreon.controllerx.impl.contexts.MenuControllerContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 
 import java.util.function.Predicate;
@@ -26,11 +26,11 @@ class CxInternals implements ICxInternals {
     }
 
     private static boolean isInCreativeMenu(Minecraft minecraft) {
-        return minecraft.screen instanceof CreativeModeInventoryScreen;
+        return minecraft.gui.screen() instanceof CreativeModeInventoryScreen;
     }
 
     public static boolean isChatting(Minecraft minecraft) {
-        return minecraft.player != null && minecraft.level != null && minecraft.screen instanceof ChatScreen;
+        return minecraft.player != null && minecraft.level != null && minecraft.gui.screen() instanceof ChatScreen;
     }
 
     @SuppressWarnings("UnstableApiUsage")
@@ -52,24 +52,24 @@ class CxInternals implements ICxInternals {
     }
 
     public static boolean isInMenu(Minecraft minecraft) {
-        return minecraft.screen != null;
+        return minecraft.gui.screen() != null;
     }
 
     public static boolean isInCloseableMenu(Minecraft minecraft) {
-        return minecraft.screen != null && minecraft.screen.shouldCloseOnEsc();
+        return minecraft.gui.screen() != null && minecraft.gui.screen().shouldCloseOnEsc();
     }
 
     public static boolean isInMenuSelectedItemSlot(Minecraft minecraft) {
-        return minecraft.screen != null && minecraft.screen.shouldCloseOnEsc() && minecraft.screen.getFocused() instanceof ItemSlot;
+        return minecraft.gui.screen() != null && minecraft.gui.screen().shouldCloseOnEsc() && minecraft.gui.screen().getFocused() instanceof ItemSlot;
     }
 
     public static boolean isInGame(Minecraft minecraft) {
-        return minecraft.player != null && minecraft.screen == null;
+        return minecraft.player != null && minecraft.gui.screen() == null;
     }
 
     private static class EmptyContext extends ControllerContext {
         public EmptyContext() {
-            super(new ResourceLocation(ControllerX.MOD_ID, "default"));
+            super(Identifier.fromNamespaceAndPath(ControllerX.MOD_ID, "default"));
         }
     }
 

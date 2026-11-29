@@ -3,13 +3,14 @@ package dev.ultreon.controllerx.config.gui.tabs;
 import dev.ultreon.controllerx.init.ModSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
@@ -98,23 +99,23 @@ public class Tabs extends AbstractContainerEventHandler implements Renderable, N
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        if (header.isMouseOver(mouseX, mouseY) && header.mouseScrolled(mouseX, mouseY, delta)) return true;
+    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+        if (header.isMouseOver(x, y) && header.mouseScrolled(x, y, scrollX, scrollY)) return true;
 
-        return currentTab != null && currentTab.mouseScrolled(mouseX, mouseY, delta);
+        return currentTab != null && currentTab.mouseScrolled(x, y, scrollX, scrollY);
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor GuiGraphicsExtractor, int mouseX, int mouseY, float partialTick) {
         header.setY(getY());
         currentTab.setY(getY() + header.getHeight());
-        header.render(guiGraphics, mouseX, mouseY, partialTick);
-        currentTab.render(guiGraphics, mouseX, mouseY, partialTick);
+        header.extractRenderState(GuiGraphicsExtractor, mouseX, mouseY, partialTick);
+        currentTab.extractRenderState(GuiGraphicsExtractor, mouseX, mouseY, partialTick);
     }
 
     @Override
-    public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
-        return super.keyPressed(pKeyCode, pScanCode, pModifiers);
+    public boolean keyPressed(KeyEvent event) {
+        return super.keyPressed(event);
     }
 
     @Override
@@ -174,7 +175,7 @@ public class Tabs extends AbstractContainerEventHandler implements Renderable, N
     }
 
     @Override
-    public NarrationPriority narrationPriority() {
+    public @NotNull NarrationPriority narrationPriority() {
         return NarrationPriority.NONE;
     }
 

@@ -8,15 +8,12 @@ import dev.ultreon.controllerx.impl.contexts.InGameControllerContext;
 import dev.ultreon.controllerx.text.Texts;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.ContainerObjectSelectionList;
-import net.minecraft.client.gui.components.ImageButton;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.TextAlignment;
+import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,13 +23,13 @@ public class BindingsList extends ContainerObjectSelectionList<BindingsList.List
     private final Config config;
 
     public BindingsList(Minecraft minecraft, int width, int height, int y0, int y1, Config config) {
-        super(minecraft, width, height, y0, y1, 28);
+        super(minecraft, width, height, y0, 28);
+        this.setHeight(y1 - y0);
         this.config = config;
         centerListVertically = false;
-        setRenderTopAndBottom(false);
     }
 
-    public void addEntries(ConfigEntry<?>[] options, @Nullable String keyMapCategory) {
+    public void addEntries(ConfigEntry<?>[] options, KeyMapping.Category keyMapCategory) {
         for (ConfigEntry<?> option : options) {
             if (!(option instanceof ControllerBindingEntry<?> entry)) continue;
             ListEntry of = ListEntry.of(this, config, getRowWidth(), option);
@@ -91,7 +88,7 @@ public class BindingsList extends ContainerObjectSelectionList<BindingsList.List
             this.configEntry = (ControllerBindingEntry<?>) configEntry;
             widget = configEntry.createButton(config, rowWidth - 160, 0, 150);
 
-            resetBtn = new ImageButton(0, 0, 20, 20, 0, 0, 20, ControllerX.res("textures/gui/reset.png"), 20, 40, button -> {
+            resetBtn = new ImageButton(0, 0, 20, 20, new WidgetSprites(ControllerX.res("reset"), ControllerX.res("reset_focus")), button -> {
                 configEntry.reset();
                 widget = configEntry.createButton(config, list.getRowWidth() - 160, 0, 150);
             }, Texts.GUI_RESET);
@@ -106,21 +103,25 @@ public class BindingsList extends ContainerObjectSelectionList<BindingsList.List
             setFocused(widget);
         }
 
-        public void render(@NotNull GuiGraphics gfx, int index, int y, int x, int rowWidth, int rowHeight, int mouseX, int mouseY, boolean selected, float partialTicks) {
+        @Override
+        public void extractContent(GuiGraphicsExtractor gfx, int mouseX, int mouseY, boolean hovered, float a) {
             if (list.isMouseOver(mouseX, mouseY) && isMouseOver(mouseX, mouseY)) {
-                gfx.fill(x - 4, y, x + rowWidth, y + rowHeight, 0x40ffffff);
+                gfx.fill(getX() - 4, getY(), getX() + getWidth(), getY() + getHeight(), 0x40ffffff);
             }
 
+            int rowWidth = getWidth();
+            int rowHeight = getHeight();
+
             Minecraft mc = Minecraft.getInstance();
-            gfx.drawString(mc.font, configEntry.getDescription(), 2 + x, y + rowHeight / 2 - mc.font.lineHeight / 2, 0xffffffff, true);
+            gfx.textRenderer().accept(TextAlignment.LEFT, 2 + getX(), getY() + rowHeight / 2 - mc.font.lineHeight / 2, configEntry.getDescription());
 
-            widget.setX(x + rowWidth - widget.getWidth() - 2 - 22);
-            widget.setY(y + 2);
-            widget.render(gfx, mouseX, mouseY, partialTicks);
+            widget.setX(getX() + rowWidth - widget.getWidth() - 2 - 22);
+            widget.setY(getY() + 2);
+            widget.extractRenderState(gfx, mouseX, mouseY, a);
 
-            resetBtn.setX(x + rowWidth - resetBtn.getWidth() - 2);
-            resetBtn.setY(y + 2);
-            resetBtn.render(gfx, mouseX, mouseY, partialTicks);
+            resetBtn.setX(getX() + rowWidth - resetBtn.getWidth() - 2);
+            resetBtn.setY(getY() + 2);
+            resetBtn.extractRenderState(gfx, mouseX, mouseY, a);
         }
 
         @NotNull

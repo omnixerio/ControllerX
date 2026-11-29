@@ -1,7 +1,7 @@
 package dev.ultreon.controllerx.api;
 
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 
 public enum Icon {
     ButtonA(128, 16),
@@ -68,7 +68,7 @@ public enum Icon {
     MouseScroll(224, 48),
     PS4TouchPad(400, 336);
 
-    private static final ResourceLocation TEXTURE = IControllerX.res("textures/gui/icons.png");
+    private static final Identifier TEXTURE = IControllerX.res("textures/gui/icons.png");
     public final int u;
     public final int v;
 
@@ -81,7 +81,7 @@ public enum Icon {
         this.v = v;
     }
 
-    public void render(GuiGraphics gfx, int x, int y) {
+    public void extractRenderState(GuiGraphicsExtractor gfx, int x, int y) {
         gfx.blit(TEXTURE, x, y, 16, 16, u, v, 16, 16, 544, 384);
     }
 }

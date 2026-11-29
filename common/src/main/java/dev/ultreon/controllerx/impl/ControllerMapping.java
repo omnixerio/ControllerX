@@ -14,7 +14,7 @@ import dev.ultreon.controllerx.api.input.ControllerVec2;
 import dev.ultreon.controllerx.api.input.dyn.IControllerInterDynamic;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
@@ -188,7 +188,7 @@ public final class ControllerMapping<T extends Enum<T> & IControllerInterDynamic
     }
 
     public ConfigEntry<?> createEntry(Config config) {
-        ResourceLocation id = config.getContext().getLocation();
+        Identifier id = config.getContext().getLocation();
         return action.createEntry(config, this, id.getNamespace() + ".action." + id.getPath().replace('/', '.') + "." + this.id, name);
     }
 

@@ -3,7 +3,7 @@ package dev.ultreon.controllerx.api;
 import dev.ultreon.controllerx.api.config.IConfig;
 import dev.ultreon.controllerx.api.input.IControllerInput;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.ApiStatus;
 
 public interface IControllerX {
@@ -13,8 +13,8 @@ public interface IControllerX {
         return ModGetter.getControllerX();
     }
 
-    static ResourceLocation res(String path) {
-        return new ResourceLocation(MOD_ID, path);
+    static Identifier res(String path) {
+        return new Identifier(MOD_ID, path);
     }
 
     double getEntityReach(LocalPlayer player);
@@ -24,7 +24,7 @@ public interface IControllerX {
 
     IControllerInput getInput();
 
-    IConfig createConfig(ResourceLocation id, ControllerContext controllerContext);
+    IConfig createConfig(Identifier id, ControllerContext controllerContext);
 
     @ApiStatus.Internal
     ICxInternals getInternals();
