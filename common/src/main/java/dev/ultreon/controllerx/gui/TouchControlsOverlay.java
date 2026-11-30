@@ -68,7 +68,7 @@ public final class TouchControlsOverlay {
             gfx.textRenderer().accept(TextAlignment.CENTER,
                     bounds.x() + bounds.width() / 2,
                     bounds.y() + bounds.height() / 2 - 4,
-                    Component.translatable(button.getTranslationKey()));
+                    Component.translatable(button.getTranslationKey()).withColor(pressed ? 0xffffffff : 0xff707485));
         }
     }
 
@@ -88,12 +88,12 @@ public final class TouchControlsOverlay {
         if (ControllerX.get().getInputType() != InputType.TOUCHSCREEN) return;
 
         TouchInput.Bounds bounds = closeButtonBounds(gfx.guiWidth());
-        boolean hovered = bounds.contains(mouseX, mouseY);
-        gfx.blitSprite(RenderPipelines.GUI_TEXTURED, hovered ? BUTTON_PRESSED : BUTTON,
+        boolean pressed = ControllerX.get().touchInput.isAnyDown(bounds);
+        gfx.blitSprite(RenderPipelines.GUI_TEXTURED, pressed ? BUTTON_PRESSED : BUTTON,
                 bounds.x(), bounds.y(), bounds.width(), bounds.height());
         gfx.textRenderer().accept(TextAlignment.CENTER,
                 bounds.x() + bounds.width() / 2,
                 bounds.y() + bounds.height() / 2 - 4,
-                Component.literal("×"));
+                Component.literal("×").withColor(pressed ? 0xffffffff : 0xff707485));
     }
 }

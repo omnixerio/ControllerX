@@ -616,6 +616,14 @@ public final class TouchInput {
         return null;
     }
 
+    public boolean isAnyDown(Bounds bounds) {
+        for (Map.Entry<FingerId, Finger> entry : fingers.entrySet()) {
+            Finger finger = entry.getValue();
+            if (bounds.contains(finger.x(), finger.y())) return true;
+        }
+        return false;
+    }
+
     private record FingerId(long touchId, long fingerId) {
     }
 

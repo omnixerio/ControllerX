@@ -1,6 +1,7 @@
 package dev.ultreon.controllerx.gui.widget;
 
 import dev.ultreon.controllerx.ControllerX;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
@@ -64,6 +65,7 @@ public class Keycap extends Button {
     private final int row;
     private final int column;
     private boolean modifierActive;
+    private boolean pressed;
 
     public Keycap(int x, int y, Key key, Button.OnPress onPress) {
         this(x, y, -1, -1, '\0', key, key.toString(), onPress);
@@ -75,12 +77,32 @@ public class Keycap extends Button {
 
     private Keycap(int x, int y, int row, int column, char character, Key key, String label, Button.OnPress onPress) {
         super(x, y, Math.max(Keycap.width(character) + 4, key != null ? Keycap.width(character) : 16),
-                key != null ? key.height() : 16, Component.literal(label), onPress, _ -> Component.empty());
+                key != null ? key.height() : 16, Component.literal(label).withoutShadow(), onPress, _ -> Component.empty());
 
         this.key = key;
         this.character = character;
         this.row = row;
         this.column = column;
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+
+        if (this.isValidClickButton(event.buttonInfo())) {
+            boolean isMouseOver = this.isMouseOver(event.x(), event.y());
+            if (isMouseOver) {
+                pressed = true;
+            }
+        }
+
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        pressed = false;
+
+        return super.mouseReleased(event);
     }
 
     public Key key() {
@@ -131,9 +153,14 @@ public class Keycap extends Button {
 
     @Override
     public void extractContents(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
-        gfx.blitSprite(RenderPipelines.GUI_TEXTURED, isHoveredOrFocused() || modifierActive ? TEXTURE_SEL : TEXTURE, getX(), getY(), getWidth(), getHeight(), alpha);
+        boolean sel = isHoveredOrFocused() || pressed || modifierActive;
+        gfx.blitSprite(RenderPipelines.GUI_TEXTURED, sel ? TEXTURE_SEL : TEXTURE, getX(), getY(), getWidth(), getHeight(), alpha);
 
-        extractScrollingStringOverContents(gfx.textRenderer(), message, 2);
+        int left = this.getX() + 2;
+        int right = this.getX() + this.getWidth() - 2;
+        int top = this.getY() + 2;
+        int bottom = this.getY() + this.getHeight() - 5;
+        gfx.textRenderer().acceptScrollingWithDefaultCenter(message.copy().withColor(sel ? 0xff707485 : 0xffffffff), left, right, top, bottom);
     }
 
     public enum Key {
