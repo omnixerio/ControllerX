@@ -82,7 +82,9 @@ public class TextInputScreen extends Screen {
                 button.setCharacter(c);
                 button.setModifierActive(isActiveModifier(Keycap.Key.byChar(c)));
             }
-            layoutButtons();
+            removeButtons();
+            addButtons();
+
             focusButton(row, column);
             return;
         }
@@ -202,7 +204,8 @@ public class TextInputScreen extends Screen {
     }
 
     private static boolean isRenderable(char c) {
-        if (c == '\0') return false;
+        // Empty positions still get a keycap so the grid keeps its shape; pressing it is a no-op.
+        if (c == '\0') return true;
         return Keycap.Key.byChar(c) != null || !Character.isISOControl(c);
     }
 
@@ -267,6 +270,8 @@ public class TextInputScreen extends Screen {
         }
 
         char c = currentLayout[row][column];
+        if (c == '\0') return;
+
         Keycap.Key key = Keycap.Key.byChar(c);
 
         if (isModifier(key)) {

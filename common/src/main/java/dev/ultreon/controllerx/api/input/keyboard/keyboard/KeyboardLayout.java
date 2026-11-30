@@ -25,12 +25,10 @@ public class KeyboardLayout {
 
         if (altGr) {
             if (shift) {
-                char altShiftChar = at(altUpper, x, y);
-                if (altShiftChar != EMPTY) return altShiftChar;
+                return at(altUpper, x, y);
             }
 
-            char altChar = at(alt, x, y);
-            if (altChar != EMPTY) return altChar;
+            return at(alt, x, y);
         }
 
         if (shift) {
@@ -41,7 +39,7 @@ public class KeyboardLayout {
             return shifted == EMPTY ? base : shifted;
         }
 
-        if (caps && Character.isLetter(base)) {
+        if (caps && Character.isLetter(base) && base > 'a' && base < 'z') {
             return Character.toUpperCase(base);
         }
 
