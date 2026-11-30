@@ -6,23 +6,19 @@ import dev.ultreon.controllerx.ControllerX;
 import dev.ultreon.controllerx.KeyboardHelper;
 import dev.ultreon.controllerx.api.input.keyboard.keyboard.KeyboardLayouts;
 import dev.ultreon.controllerx.config.gui.KeyboardLayoutList;
-import dev.ultreon.controllerx.config.gui.ValueSliderButton;
+import dev.ultreon.controllerx.config.gui.SettingsList;
 import dev.ultreon.controllerx.config.gui.tabs.Tab;
 import dev.ultreon.controllerx.config.gui.tabs.Tabs;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.TextAlignment;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -107,57 +103,37 @@ public class GenericConfigScreen extends Screen {
     }
 
     private abstract static class SettingsTab extends Tab {
-        private final List<AbstractWidget> controls = new ArrayList<>();
+        private final SettingsList list;
 
-        SettingsTab(Component title) {
+        SettingsTab(Component title, int x, int y, int width, int height) {
             super(title);
+            setPosition(x, y);
+
+            list = new SettingsList(minecraft, width, height, y, y + height,
+                    () -> Config.get().touchDeadzone);
+            addRenderableWidget(list);
+
+            resize(width, height);
         }
 
         protected void addToggle(String translationKey, BooleanSupplier getter, Consumer<Boolean> setter) {
-            CycleButton<Boolean> toggle = CycleButton.<Boolean>builder(
-                            value -> Component.translatable(value ? "controllerx.config.on" : "controllerx.config.off"),
-                            getter::getAsBoolean)
-                    .withValues(List.of(false, true))
-                    .create(0, 0, 200, 20, Component.translatable(translationKey),
-                            (button, value) -> {
-                                setter.accept(value);
-                                Config.get().save();
-                            });
-            controls.add(toggle);
-            addRenderableWidget(toggle);
+            list.addToggle(Component.translatable(translationKey), getter, setter);
+        }
+
+        protected void addToggle(String translationKey, BooleanSupplier getter, Consumer<Boolean> setter,
+                                 BooleanSupplier enabled) {
+            list.addToggle(Component.translatable(translationKey), getter, setter, enabled);
         }
 
         protected void addSlider(String translationKey, double min, double max, double initial,
                                  DoubleConsumer setter, Function<Double, String> formatter) {
-            ValueSliderButton slider = new ValueSliderButton(0, 0, 200, 20,
-                    Component.translatable(translationKey), initial, min, max) {
-                {
-                    updateMessage();
-                }
-
-                @Override
-                protected void updateMessage() {
-                    setMessage(Component.translatable(translationKey, formatter.apply(getValue())));
-                }
-
-                @Override
-                protected void applyValue() {
-                    setter.accept(getValue());
-                    Config.get().save();
-                }
-            };
-            controls.add(slider);
-            addRenderableWidget(slider);
+            list.addSlider(translationKey, min, max, initial, setter, formatter);
         }
 
         @Override
         public void resize(int width, int height) {
             super.resize(width, height);
-
-            for (int i = 0; i < controls.size(); i++) {
-                controls.get(i).setX(width / 2 - 100);
-                controls.get(i).setY(getY() + 10 + i * 25);
-            }
+            list.updateSizeAndPosition(width, height, getX(), getY());
         }
 
         protected static double percent(double value) {
@@ -171,8 +147,7 @@ public class GenericConfigScreen extends Screen {
 
     private static class GeneralTab extends SettingsTab {
         GeneralTab(int x, int y, int width, int height) {
-            super(Component.translatable("controllerx.config.generic.tab.general"));
-            setPosition(x, y);
+            super(Component.translatable("controllerx.config.generic.tab.general"), x, y, width, height);
 
             addToggle("controllerx.config.generic.enable_keyboard_hud",
                     () -> Config.get().enableKeyboardHud,
@@ -180,15 +155,19 @@ public class GenericConfigScreen extends Screen {
             addToggle("controllerx.config.generic.enable_virtual_keyboard",
                     () -> Config.get().enableVirtualKeyboard,
                     value -> Config.get().enableVirtualKeyboard = value);
-
-            resize(width, height);
+            addToggle("controllerx.config.generic.use_wasd_joystick",
+                    () -> Config.get().shouldUseWasdJoystick(),
+                    value -> Config.get().useWasdJoystick = value,
+                    () -> !Config.get().fullMultiplayerSupport);
+            addToggle("controllerx.config.generic.full_multiplayer_support",
+                    () -> Config.get().fullMultiplayerSupport,
+                    value -> Config.get().fullMultiplayerSupport = value);
         }
     }
 
     private static class TouchTab extends SettingsTab {
         TouchTab(int x, int y, int width, int height) {
-            super(Component.translatable("controllerx.config.generic.tab.touch"));
-            setPosition(x, y);
+            super(Component.translatable("controllerx.config.generic.tab.touch"), x, y, width, height);
 
             addToggle("controllerx.config.generic.touch_controls",
                     () -> Config.get().enableTouchControls,
@@ -196,6 +175,10 @@ public class GenericConfigScreen extends Screen {
             addToggle("controllerx.config.generic.show_touch_controls",
                     () -> Config.get().showTouchControls,
                     value -> Config.get().showTouchControls = value);
+            addToggle("controllerx.config.generic.touch_use_crosshair",
+                    () -> Config.get().shouldUseCrosshairInTouchMode(),
+                    value -> Config.get().useCrosshairInTouchMode = value,
+                    () -> !Config.get().fullMultiplayerSupport);
             addSlider("controllerx.config.generic.touch_deadzone", 0, 64,
                     Config.get().touchDeadzone,
                     value -> Config.get().touchDeadzone = (float) Math.round(value),
@@ -208,22 +191,20 @@ public class GenericConfigScreen extends Screen {
                     Config.get().touchLookSensitivity,
                     value -> Config.get().touchLookSensitivity = (float) percent(value),
                     value -> String.format(Locale.ROOT, "%.2fx", value));
-
-            resize(width, height);
         }
     }
 
     private static class ControllerTab extends SettingsTab {
         ControllerTab(int x, int y, int width, int height) {
-            super(Component.translatable("controllerx.config.generic.tab.controller"));
-            setPosition(x, y);
+            super(Component.translatable("controllerx.config.generic.tab.controller"), x, y, width, height);
 
+            addToggle("controllerx.config.generic.enable_controller_hud",
+                    () -> Config.get().enableControllerHud,
+                    value -> Config.get().enableControllerHud = value);
             addSlider("controllerx.config.generic.controller_joystick_deadzone", 0, 0.9,
                     Config.get().axisDeadZone,
                     value -> Config.get().axisDeadZone = (float) percent(value),
                     ControllerTab::asPercent);
-
-            resize(width, height);
         }
     }
 

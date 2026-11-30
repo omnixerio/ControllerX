@@ -73,12 +73,14 @@ public class ControllerInput extends KeyboardInput implements IControllerInput {
     };
     private final IControllerBackend backend = ControllerX.get().getBackend();
     private static final long TOUCH_HOLD_MILLIS = TouchInput.TAP_MAX_MILLIS;
+    private static final float WASD_ACTIVATION = 0.5F;
 
     private final TouchInput touch;
     private final Vector2f touchLook = new Vector2f();
     private int lastTouchDirection;
     private boolean touchKeysHeld;
     private boolean touchBreaking;
+    private boolean wasdKeysManaged;
     private GuiEventListener lastTouchFocus;
     private Renderable focused;
 
@@ -95,19 +97,24 @@ public class ControllerInput extends KeyboardInput implements IControllerInput {
         Minecraft mc = Minecraft.getInstance();
         touch.setWorldInteractionEnabled(true);
         touch.update(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
-        if (pollEvents()) return;
+        if (pollEvents()) {
+            releaseWasdKeys(mc);
+            return;
+        }
 
         if (touch.isActive()) {
             ControllerX.get().forceSetInputType(InputType.TOUCHSCREEN, 10);
         }
 
         if (mod.input.isVirtualKeyboardOpen()) {
+            releaseWasdKeys(mc);
             handleScreen(mc.player, mod.virtualKeyboard.getScreen());
             return;
         }
 
         if (screenWasOpen) {
             screenWasOpen = false;
+            releaseWasdKeys(mc);
             releaseTouchState(mc);
             return;
         }
@@ -117,7 +124,8 @@ public class ControllerInput extends KeyboardInput implements IControllerInput {
         if ((ControllerContext.get()) instanceof InGameControllerContext context) {
             LocalPlayer player = context.player();
 
-            moveVector = new Vec2(-context.movePlayer.getAction().get2DValue().x, -context.movePlayer.getAction().get2DValue().y);
+            Vector2f move = context.movePlayer.getAction().get2DValue();
+            applyWasdMovement(move.x, move.y, mc);
 
             player.setXRot(Mth.clamp((float) (player.getXRot() + context.lookPlayer.getAction().get2DValue().y * mc.options.sensitivity().get() * mc.getDeltaTracker().getGameTimeDeltaTicks() * 10), -90, 90));
             player.setYRot((float) (player.getYRot() + context.lookPlayer.getAction().get2DValue().x * mc.options.sensitivity().get() * mc.getDeltaTracker().getGameTimeDeltaTicks() * 10));
@@ -183,6 +191,7 @@ public class ControllerInput extends KeyboardInput implements IControllerInput {
             }
         } else {
             releaseTouchState(mc);
+            releaseWasdKeys(mc);
             leftStick.set(0, 0);
             rightStick.set(0, 0);
             keyPresses = new Input(false, false, false, false, false, false, false);
@@ -192,10 +201,7 @@ public class ControllerInput extends KeyboardInput implements IControllerInput {
 
     private void applyTouchGameplay(Minecraft mc, LocalPlayer player) {
         Vector2f move = touch.getMovement();
-        // Minecraft's moveVector.x is positive for left, so negate the joystick's
-        // right-positive X to match the gamepad path above. Y is down-positive here
-        // and Minecraft's forward is positive, hence the negation there too.
-        moveVector = new Vec2(-move.x, -move.y);
+        applyWasdMovement(move.x, move.y, mc);
         leftStick.set(move.x, -move.y);
         rightStick.set(0, 0);
 
@@ -231,6 +237,53 @@ public class ControllerInput extends KeyboardInput implements IControllerInput {
         setTouchKey(mc.options.keySprint, TouchButton.SPRINT);
 
         touchKeysHeld = true;
+    }
+
+    /**
+     * Sends joystick movement through the vanilla WASD mappings when requested.
+     * Movement packets then match keyboard input on multiplayer servers.
+     */
+    private void applyWasdMovement(float right, float down, Minecraft mc) {
+        if (ControllerX.get().getInputType() == InputType.KEYBOARD_AND_MOUSE) {
+            // Never touch the physical WASD mappings in keyboard mode. Release
+            // previously faked keys once, then let vanilla handle movement.
+            if (wasdKeysManaged) releaseWasdKeys(mc);
+            moveVector = new Vec2(0F, 0F);
+            return;
+        }
+
+        if (!Config.get().shouldUseWasdJoystick()) {
+            moveVector = new Vec2(-right, -down);
+            if (wasdKeysManaged) releaseWasdKeys(mc);
+            return;
+        }
+
+        float x = Math.abs(right) >= WASD_ACTIVATION ? Math.signum(right) : 0F;
+        float y = Math.abs(down) >= WASD_ACTIVATION ? Math.signum(down) : 0F;
+
+        setMovementKey(mc.options.keyLeft, x < 0F);
+        setMovementKey(mc.options.keyRight, x > 0F);
+        setMovementKey(mc.options.keyUp, y < 0F);
+        setMovementKey(mc.options.keyDown, y > 0F);
+        wasdKeysManaged = true;
+
+        // KeyboardInput.tick() reads the mappings above, so don't overwrite its vector.
+        moveVector = new Vec2(0F, 0F);
+    }
+
+    private static void setMovementKey(KeyMapping mapping, boolean down) {
+        if (mapping.isDown() == down) return;
+
+        mapping.setDown(down);
+        if (!down) ((KeyMappingAccessor) mapping).setClickCount(0);
+    }
+
+    private void releaseWasdKeys(Minecraft mc) {
+        setMovementKey(mc.options.keyUp, false);
+        setMovementKey(mc.options.keyDown, false);
+        setMovementKey(mc.options.keyLeft, false);
+        setMovementKey(mc.options.keyRight, false);
+        wasdKeysManaged = false;
     }
 
     private void setTouchKey(KeyMapping mapping, TouchButton button) {

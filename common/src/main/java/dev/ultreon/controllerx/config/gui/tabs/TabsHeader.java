@@ -14,6 +14,7 @@ import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
 public class TabsHeader extends AbstractWidget {
+    public static final int OFFSET = 50;
     private static final Identifier TEXTURE = ControllerX.res("tab_ui/tab");
     private static final Identifier TEXTURE_SELECTED = ControllerX.res("tab_ui/tab_selected");
     private final Font font = Minecraft.getInstance().font;
@@ -45,7 +46,7 @@ public class TabsHeader extends AbstractWidget {
         graphics.fill(getX(), getY() + getHeight() - 1, getWidth(), getY() + getHeight(), 0x80ffffff);
 
         for (int i = 0; i < tabs.getTabCount(); i++) {
-            int tabX = 10 + x - (tabWidth * -i);
+            int tabX = OFFSET + x - (tabWidth * -i);
             int tabY = getY() + 1;
 
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, tabIndex == i ? TEXTURE_SELECTED : TEXTURE, tabX, tabY, tabWidth, height - 2);
@@ -73,7 +74,7 @@ public class TabsHeader extends AbstractWidget {
         int relativeY = (int) (event.y() - getY());
         if (relativeY < 0 || relativeY >= height) return false;
 
-        int relativeX = (int) (event.x() - getX()) - 10;
+        int relativeX = (int) (event.x() - getX()) - OFFSET;
         int index = (int) Math.floor((relativeX - tabScroll) / (double) tabs.getTabWidth());
         if (index < 0 || index >= tabCount) return false;
 

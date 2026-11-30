@@ -1,5 +1,6 @@
 package dev.ultreon.controllerx.gui;
 
+import dev.ultreon.controllerx.Config;
 import dev.ultreon.controllerx.ControllerX;
 import dev.ultreon.controllerx.api.ControllerContext;
 import dev.ultreon.controllerx.api.IControllerMapping;
@@ -12,6 +13,8 @@ public class ControllerHud {
     private final ControllerInput input = ControllerX.get().input;
 
     public void extractRenderState(GuiGraphicsExtractor gfx, float ignoredPartialTicks) {
+        if (!Config.get().enableControllerHud) return;
+
         ControllerContext ctx = ControllerContext.get();
 
         if (ctx == null) return;

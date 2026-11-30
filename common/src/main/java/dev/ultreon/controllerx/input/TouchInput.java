@@ -188,6 +188,11 @@ public final class TouchInput {
             return;
         }
 
+        if (Config.get().shouldUseCrosshairInTouchMode()) {
+            worldHitResult = null;
+            worldTargetUntilNanos = 0L;
+        }
+
         pollTouchState();
 
         List<FingerSnapshot> snapshot;
@@ -285,8 +290,7 @@ public final class TouchInput {
                         worldTargetUntilNanos = 0L;
                     } else {
                         worldPoint = new Point(px, py);
-                        worldHitResult = projectHit(worldPoint);
-                        worldTargetUntilNanos = now + WORLD_TARGET_NANOS;
+                        updateWorldTarget(now);
                         consumed = true;
                     }
                 } else if (worldFinger == null && fromStart <= LOOK_SLOP_PIXELS) {
@@ -294,8 +298,7 @@ public final class TouchInput {
                     worldFingerStillDown = true;
                     worldStartNanos = now;
                     worldPoint = new Point(px, py);
-                    worldHitResult = projectHit(worldPoint);
-                    worldTargetUntilNanos = now + WORLD_TARGET_NANOS;
+                    updateWorldTarget(now);
                     consumed = true;
                 }
             }
@@ -469,9 +472,11 @@ public final class TouchInput {
     /**
      * The hit target for the current (or just-released) world gesture. A mixin
      * swaps this into Minecraft's hit result for that tick so vanilla attack and
-     * use logic acts on the tapped spot instead of the crosshair.
+     * use logic acts on the tapped spot instead of the crosshair. Returns
+     * {@code null} when crosshair targeting is enabled.
      */
     public HitResult getWorldHitResult() {
+        if (Config.get().shouldUseCrosshairInTouchMode()) return null;
         return worldHitResult;
     }
 
@@ -489,6 +494,22 @@ public final class TouchInput {
     private void clearWorldGesture() {
         worldFinger = null;
         worldPoint = null;
+    }
+
+    /**
+     * In crosshair mode the finger still decides when to attack or use, but
+     * Minecraft keeps its own view-aligned hit result so server-side checks see
+     * a normal crosshair action.
+     */
+    private void updateWorldTarget(long now) {
+        if (Config.get().shouldUseCrosshairInTouchMode()) {
+            worldHitResult = null;
+            worldTargetUntilNanos = 0L;
+            return;
+        }
+
+        worldHitResult = projectHit(worldPoint);
+        worldTargetUntilNanos = now + WORLD_TARGET_NANOS;
     }
 
     /** Unprojects a GUI pixel position through the active camera and ray-traces it. */

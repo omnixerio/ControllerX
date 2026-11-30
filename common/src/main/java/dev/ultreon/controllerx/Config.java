@@ -9,14 +9,27 @@ public class Config {
     private static Config instance;
     public float axisDeadZone = 0.3f;
     public boolean enableKeyboardHud = false;
+    public boolean enableControllerHud = true;
     public boolean enableVirtualKeyboard = true;
     public String keyboardLayout = "QWERTY";
 
     public boolean enableTouchControls = true;
     public boolean showTouchControls = false;
+    public boolean useCrosshairInTouchMode = false;
+    public boolean useWasdJoystick = false;
+    public boolean fullMultiplayerSupport = false;
     public float touchDeadzone = 8.0f;
     public float touchJoystickDeadZone = 0.12f;
     public float touchLookSensitivity = 1.0f;
+
+    /** Full multiplayer mode forces both multiplayer-friendly input options on. */
+    public boolean shouldUseCrosshairInTouchMode() {
+        return useCrosshairInTouchMode || fullMultiplayerSupport;
+    }
+
+    public boolean shouldUseWasdJoystick() {
+        return useWasdJoystick || fullMultiplayerSupport;
+    }
 
     public void save() {
         String json = ControllerX.GSON.toJson(this, Config.class);
