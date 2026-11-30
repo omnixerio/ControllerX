@@ -5,6 +5,7 @@ import dev.ultreon.controllerx.api.VirtualKeyboardEditCallback;
 import dev.ultreon.controllerx.api.input.keyboard.keyboard.KeyboardLayout;
 import dev.ultreon.controllerx.gui.widget.Keycap;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -14,6 +15,7 @@ import java.util.List;
 
 public class TextInputScreen extends Screen {
     private KeyboardLayout layout;
+    private char[][] currentLayout;
     private final VirtualKeyboard virtualKeyboard;
     private String input;
     private boolean shift;
@@ -69,16 +71,34 @@ public class TextInputScreen extends Screen {
 
     private void reloadButtons(int row, int column) {
         layout = ControllerX.get().input.getLayout();
+        char[][] nextLayout = layout.getLayout(shift, caps, altGr);
 
+        // Rebuilding the widgets here would throw away the instance that is
+        // currently pressed, so keep them and just update their contents.
+        if (sameButtonGrid(currentLayout, nextLayout)) {
+            currentLayout = nextLayout;
+            for (Keycap button : buttons) {
+                char c = currentLayout[button.row()][button.column()];
+                button.setCharacter(c);
+                button.setModifierActive(isActiveModifier(Keycap.Key.byChar(c)));
+            }
+            layoutButtons();
+            focusButton(row, column);
+            return;
+        }
+
+        currentLayout = nextLayout;
         removeButtons();
         addButtons();
+        focusButton(row, column);
+    }
 
+    private void focusButton(int row, int column) {
         if (row >= 0 && column >= 0) {
-            for (Keycap button : buttons) {
-                if (button.row() == row && button.column() == column) {
-                    setFocused(button);
-                    return;
-                }
+            Keycap button = buttonAt(row, column);
+            if (button != null) {
+                setFocused(button);
+                return;
             }
         }
 
@@ -87,15 +107,46 @@ public class TextInputScreen extends Screen {
         }
     }
 
+    private Keycap buttonAt(int row, int column) {
+        for (Keycap button : buttons) {
+            if (button.row() == row && button.column() == column) {
+                return button;
+            }
+        }
+
+        return null;
+    }
+
+    private static boolean sameButtonGrid(char[][] oldLayout, char[][] newLayout) {
+        if (oldLayout == null || newLayout == null || oldLayout.length != newLayout.length) {
+            return false;
+        }
+
+        for (int row = 0; row < oldLayout.length; row++) {
+            char[] oldRow = oldLayout[row];
+            char[] newRow = newLayout[row];
+            if (oldRow == null || newRow == null || oldRow.length != newRow.length) {
+                return false;
+            }
+
+            for (int column = 0; column < oldRow.length; column++) {
+                if (isRenderable(oldRow[column]) != isRenderable(newRow[column])) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
     @Override
     protected void extractBlurredBackground(GuiGraphicsExtractor graphics) {
 
     }
 
     private void addButtons() {
-        char[][] layoutLayout = layout.getLayout(shift, caps, altGr);
-        for (int rowIdx = 0, layoutLayoutLength = layoutLayout.length; rowIdx < layoutLayoutLength; rowIdx++) {
-            char[] row = layoutLayout[rowIdx];
+        for (int rowIdx = 0; rowIdx < currentLayout.length; rowIdx++) {
+            char[] row = currentLayout[rowIdx];
 
             int keyboardWidth = 0;
             for (char c : row) {
@@ -109,14 +160,40 @@ public class TextInputScreen extends Screen {
 
     private void addButton(int keyboardWidth, char[] row, int rowIdx) {
         int x = width / 2 - keyboardWidth / 2;
-        int column = 0;
-        for (char c : row) {
+        for (int column = 0; column < row.length; column++) {
+            char c = row[column];
             if (!isRenderable(c)) continue;
 
             addButton(c, x, rowIdx, column);
 
             x += buttonWidth(c) + KEY_GAP;
-            column++;
+        }
+    }
+
+    private void layoutButtons() {
+        for (int rowIdx = 0; rowIdx < currentLayout.length; rowIdx++) {
+            char[] row = currentLayout[rowIdx];
+
+            int keyboardWidth = 0;
+            for (char c : row) {
+                if (isRenderable(c)) {
+                    keyboardWidth += buttonWidth(c) + KEY_GAP;
+                }
+            }
+
+            int x = width / 2 - (keyboardWidth - KEY_GAP) / 2;
+            for (int column = 0; column < row.length; column++) {
+                char c = row[column];
+                if (!isRenderable(c)) continue;
+
+                Keycap button = buttonAt(rowIdx, column);
+                if (button != null) {
+                    button.setX(x);
+                    button.setY(rowIdx * 18 + height - 101 - getYOffset());
+                }
+
+                x += buttonWidth(c) + KEY_GAP;
+            }
         }
     }
 
@@ -138,13 +215,34 @@ public class TextInputScreen extends Screen {
     }
 
     @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        // Clear stale press state before the clicked keycap sets its own.
+        for (Keycap button : buttons) {
+            button.setPressed(false);
+        }
+
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        // The container only forwards releases to the focused widget. Clear
+        // every keycap so a stale press can't survive focus changes.
+        for (Keycap button : buttons) {
+            button.setPressed(false);
+        }
+
+        return super.mouseReleased(event);
+    }
+
+    @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 
     }
 
     private void addButton(char c, int x, int rowIdx, int column) {
         Keycap imageButton = addRenderableWidget(new Keycap(x, rowIdx * 18 + height - 101 - getYOffset(),
-                rowIdx, column, c, _ -> onKey(c, rowIdx, column)));
+                rowIdx, column, c, _ -> onKey(rowIdx, column)));
         imageButton.setModifierActive(isActiveModifier(Keycap.Key.byChar(c)));
         buttons.add(imageButton);
     }
@@ -162,7 +260,13 @@ public class TextInputScreen extends Screen {
         };
     }
 
-    private void onKey(char c, int row, int column) {
+    private void onKey(int row, int column) {
+        if (currentLayout == null || row < 0 || row >= currentLayout.length
+                || column < 0 || column >= currentLayout[row].length) {
+            return;
+        }
+
+        char c = currentLayout[row][column];
         Keycap.Key key = Keycap.Key.byChar(c);
 
         if (isModifier(key)) {

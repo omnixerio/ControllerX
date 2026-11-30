@@ -1,8 +1,12 @@
 package dev.ultreon.controllerx.gui.widget;
 
 import dev.ultreon.controllerx.ControllerX;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Style;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -60,8 +64,8 @@ public class Keycap extends Button {
     private static final Identifier TEXTURE = ControllerX.res("keycap");
     private static final Identifier TEXTURE_SEL = ControllerX.res("keycap_sel");
 
-    private final Key key;
-    private final char character;
+    private Key key;
+    private char character;
     private final int row;
     private final int column;
     private boolean modifierActive;
@@ -105,6 +109,30 @@ public class Keycap extends Button {
         return super.mouseReleased(event);
     }
 
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (event.isSelection()) {
+            pressed = true;
+        }
+
+        return super.keyPressed(event);
+    }
+
+    @Override
+    public boolean keyReleased(KeyEvent event) {
+        pressed = false;
+
+        return super.keyReleased(event);
+    }
+
+    public boolean isPressed() {
+        return pressed;
+    }
+
+    public void setPressed(boolean pressed) {
+        this.pressed = pressed;
+    }
+
     public Key key() {
         return key;
     }
@@ -127,6 +155,16 @@ public class Keycap extends Button {
 
     public void setModifierActive(boolean modifierActive) {
         this.modifierActive = modifierActive;
+    }
+
+    /** Updates the key this cap represents without replacing the widget. */
+    public void setCharacter(char character) {
+        this.character = character;
+        this.key = Key.byChar(character);
+
+        this.setMessage(Component.literal(label(character)).withoutShadow());
+        this.setWidth(Math.max(Keycap.width(character) + 4, key != null ? Keycap.width(character) : 16));
+        this.setHeight(key != null ? key.height() : 16);
     }
 
     private static String label(char c) {
@@ -153,14 +191,17 @@ public class Keycap extends Button {
 
     @Override
     public void extractContents(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
-        boolean sel = isHoveredOrFocused() || pressed || modifierActive;
+        boolean sel = isHoveredOrFocused() || modifierActive;
         gfx.blitSprite(RenderPipelines.GUI_TEXTURED, sel ? TEXTURE_SEL : TEXTURE, getX(), getY(), getWidth(), getHeight(), alpha);
 
-        int left = this.getX() + 2;
-        int right = this.getX() + this.getWidth() - 2;
-        int top = this.getY() + 2;
-        int bottom = this.getY() + this.getHeight() - 5;
-        gfx.textRenderer().acceptScrollingWithDefaultCenter(message.copy().withColor(sel ? 0xff707485 : 0xffffffff), left, right, top, bottom);
+        if (pressed) {
+            gfx.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), 0x60000000);
+        }
+
+        Font font = Minecraft.getInstance().font;
+        FormattedCharSequence label = FormattedCharSequence.forward(label(character), Style.EMPTY);
+        int textColor = pressed ? 0xffffffff : sel ? 0xff707485 : 0xffffffff;
+        gfx.text(font, label, getX() + getWidth() / 2 - font.width(label) / 2, getY() + 3, textColor, false);
     }
 
     public enum Key {
