@@ -11,7 +11,10 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
 import java.util.Locale;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 public class GenericConfigScreen extends Screen {
     private final Screen back;
@@ -25,6 +28,16 @@ public class GenericConfigScreen extends Screen {
     protected void init() {
         clearWidgets();
         super.init();
+
+        addRenderableWidget(booleanToggle("controllerx.config.generic.touch_controls",
+                () -> Config.get().enableTouchControls,
+                value -> Config.get().enableTouchControls = value,
+                height / 2 - 70));
+
+        addRenderableWidget(booleanToggle("controllerx.config.generic.show_touch_controls",
+                () -> Config.get().showTouchControls,
+                value -> Config.get().showTouchControls = value,
+                height / 2 - 45));
 
         CycleButton<String> layoutButton = CycleButton.<String>builder(
                         name -> Component.translatable("controllerx.config.keyboard_layout." + name.toLowerCase(Locale.ROOT)),
@@ -45,6 +58,20 @@ public class GenericConfigScreen extends Screen {
         ).bounds(width / 2 - 100, height / 2 + 10, 200, 20).build());
 
         setInitialFocus(layoutButton);
+    }
+
+    private CycleButton<Boolean> booleanToggle(String translationKey, BooleanSupplier getter,
+                                               Consumer<Boolean> setter, int y) {
+        return CycleButton.<Boolean>builder(
+                        value -> Component.translatable(value ? "controllerx.config.on" : "controllerx.config.off"),
+                        getter::getAsBoolean)
+                .withValues(List.of(false, true))
+                .create(width / 2 - 100, y, 200, 20,
+                        Component.translatable(translationKey),
+                        (button, value) -> {
+                            setter.accept(value);
+                            Config.get().save();
+                        });
     }
 
     private void back(Button button) {

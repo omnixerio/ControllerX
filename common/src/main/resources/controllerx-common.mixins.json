@@ -11,11 +11,14 @@
     "KeyboardHandlerMixin",
     "KeyboardInputMixin",
     "KeyMappingMixin",
+    "MinecraftMixin",
+    "MouseHandlerMixin",
     "accessors.AbstractContainerScreenAccessor",
     "accessors.ChatComponentAccessor",
     "accessors.ScreenAccessor",
     "accessors.KeyMappingAccessor",
-    "accessors.KeyMappingCategoryAccessor"
+    "accessors.KeyMappingCategoryAccessor",
+    "accessors.MinecraftAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

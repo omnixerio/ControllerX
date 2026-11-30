@@ -23,7 +23,8 @@ public abstract class AbstractContainerScreenMixin extends Screen {
 
     @WrapMethod(method = "extractFloatingItem")
     private void onExtractFloatingItem(GuiGraphicsExtractor gfx, ItemStack carried, int x, int y, String itemCount, Operation<Void> original) {
-        if (ControllerX.get().getInputType() != InputType.CONTROLLER) {
+        InputType type = ControllerX.get().getInputType();
+        if (type != InputType.CONTROLLER && type != InputType.TOUCHSCREEN) {
             original.call(gfx, carried, x, y, itemCount);
             return;
         }

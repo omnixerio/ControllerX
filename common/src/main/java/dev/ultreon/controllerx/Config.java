@@ -12,6 +12,11 @@ public class Config {
     public boolean enableVirtualKeyboard = true;
     public String keyboardLayout = "QWERTY";
 
+    public boolean enableTouchControls = true;
+    public boolean showTouchControls = false;
+    public float touchJoystickDeadZone = 0.12f;
+    public float touchLookSensitivity = 1.0f;
+
     public void save() {
         String json = ControllerX.GSON.toJson(this, Config.class);
 
@@ -55,6 +60,12 @@ public class Config {
         } else {
             keyboardLayout = keyboardLayout.toUpperCase(java.util.Locale.ROOT);
         }
+
+        if (!Float.isFinite(touchJoystickDeadZone)) touchJoystickDeadZone = 0.12f;
+        touchJoystickDeadZone = Math.max(0F, Math.min(0.9F, touchJoystickDeadZone));
+
+        if (!Float.isFinite(touchLookSensitivity)) touchLookSensitivity = 1.0f;
+        touchLookSensitivity = Math.max(0.1F, Math.min(4F, touchLookSensitivity));
     }
 
     private static boolean isValidLayout(String name) {

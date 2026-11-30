@@ -23,6 +23,7 @@ import dev.ultreon.controllerx.mixin.accessors.ScreenAccessor;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractSelectionList;
+import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.layouts.LayoutElement;
@@ -71,19 +72,34 @@ public class ControllerInput extends KeyboardInput implements IControllerInput {
         }
     };
     private final IControllerBackend backend = ControllerX.get().getBackend();
+    private static final long TOUCH_HOLD_MILLIS = TouchInput.TAP_MAX_MILLIS;
+
+    private final TouchInput touch;
+    private final Vector2f touchLook = new Vector2f();
+    private int lastTouchDirection;
+    private boolean touchKeysHeld;
+    private boolean touchBreaking;
+    private GuiEventListener lastTouchFocus;
+    private Renderable focused;
 
     public ControllerInput(ControllerX mod) {
         super(Minecraft.getInstance().options);
         this.mod = mod;
+        this.touch = mod.touchInput;
 
         pollEvents();
     }
 
     @ApiStatus.Internal
     public void update() {
+        Minecraft mc = Minecraft.getInstance();
+        touch.setWorldInteractionEnabled(true);
+        touch.update(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
         if (pollEvents()) return;
 
-        Minecraft mc = Minecraft.getInstance();
+        if (touch.isActive()) {
+            ControllerX.get().forceSetInputType(InputType.TOUCHSCREEN, 10);
+        }
 
         if (mod.input.isVirtualKeyboardOpen()) {
             handleScreen(mc.player, mod.virtualKeyboard.getScreen());
@@ -92,6 +108,7 @@ public class ControllerInput extends KeyboardInput implements IControllerInput {
 
         if (screenWasOpen) {
             screenWasOpen = false;
+            releaseTouchState(mc);
             return;
         }
 
@@ -143,12 +160,100 @@ public class ControllerInput extends KeyboardInput implements IControllerInput {
             if (context.gameMenu.getAction().isJustPressed()) {
                 mc.gui.setScreen(new PauseScreen(true));
             }
+
+            // A tap can be released on the final frame, so apply pending taps
+            // even after every finger is gone. Release the held keys first so
+            // that cleanup doesn't erase the use click queued by the tap.
+            if (touch.isActive() || touch.hasPendingTap(TOUCH_HOLD_MILLIS)) {
+                if (!touch.isActive()) releaseTouchState(mc);
+                applyTouchGameplay(mc, player);
+            } else {
+                releaseTouchState(mc);
+            }
         } else {
+            releaseTouchState(mc);
             leftStick.set(0, 0);
             rightStick.set(0, 0);
             keyPresses = new Input(false, false, false, false, false, false, false);
             moveVector = new Vec2(0, 0);
         }
+    }
+
+    private void applyTouchGameplay(Minecraft mc, LocalPlayer player) {
+        Vector2f move = touch.getMovement();
+        moveVector = new Vec2(move.x, -move.y);
+        leftStick.set(move.x, -move.y);
+        rightStick.set(0, 0);
+
+        Vector2f look = touch.consumeLook(touchLook);
+        player.setXRot(Mth.clamp((float) (player.getXRot() + look.y), -90F, 90F));
+        player.setYRot((float) (player.getYRot() + look.x));
+
+        this.keyPresses = new Input(false, false, false, false,
+                touch.isPressed(TouchButton.JUMP),
+                touch.isPressed(TouchButton.SNEAK),
+                touch.isPressed(TouchButton.SPRINT));
+
+        // Both the ATTACK button and a press directly on the world use the same
+        // gestures: hold to break/attack, short tap to place/use. World presses
+        // are ray-traced from the finger position by TouchInput and substituted
+        // into Minecraft's hit result for the tick that consumes these clicks.
+        boolean breaking = touch.isHeldFor(TouchButton.ATTACK, TOUCH_HOLD_MILLIS)
+                || (touch.isWorldGestureActive() && touch.isWorldHeldFor(TOUCH_HOLD_MILLIS));
+        if (breaking) {
+            KeyMappingAccessor attack = (KeyMappingAccessor) mc.options.keyAttack;
+            mc.options.keyAttack.setDown(true);
+            if (!touchBreaking) attack.setClickCount(attack.getClickCount() + 1);
+        } else {
+            releaseTouchKey(mc.options.keyAttack);
+        }
+        touchBreaking = breaking;
+
+        boolean tapped = touch.consumeTap(TouchButton.ATTACK, TOUCH_HOLD_MILLIS)
+                || touch.consumeWorldTap();
+        if (tapped) {
+            KeyMapping.click(((KeyMappingAccessor) mc.options.keyUse).getKey());
+        }
+
+        setTouchKey(mc.options.keyUse, TouchButton.USE);
+        setTouchKey(mc.options.keyJump, TouchButton.JUMP);
+        setTouchKey(mc.options.keyShift, TouchButton.SNEAK);
+        setTouchKey(mc.options.keySprint, TouchButton.SPRINT);
+
+        // Inventory is a toggle, so only a fresh press may click it.
+        if (touch.isJustPressed(TouchButton.INVENTORY)) {
+            KeyMapping.click(((KeyMappingAccessor) mc.options.keyInventory).getKey());
+        }
+        touchKeysHeld = true;
+    }
+
+    private void setTouchKey(KeyMapping mapping, TouchButton button) {
+        KeyMappingAccessor accessor = (KeyMappingAccessor) mapping;
+        mapping.setDown(touch.isPressed(button));
+        if (touch.isJustPressed(button)) {
+            accessor.setClickCount(accessor.getClickCount() + 1);
+        }
+        if (touch.isJustReleased(button)) {
+            accessor.setClickCount(0);
+        }
+    }
+
+    private void releaseTouchState(Minecraft mc) {
+        touch.consumeLook(touchLook);
+        if (!touchKeysHeld) return;
+
+        releaseTouchKey(mc.options.keyAttack);
+        releaseTouchKey(mc.options.keyUse);
+        releaseTouchKey(mc.options.keyJump);
+        releaseTouchKey(mc.options.keyShift);
+        releaseTouchKey(mc.options.keySprint);
+        touchBreaking = false;
+        touchKeysHeld = false;
+    }
+
+    private static void releaseTouchKey(KeyMapping mapping) {
+        mapping.setDown(false);
+        ((KeyMappingAccessor) mapping).setClickCount(0);
     }
 
     private boolean pollEvents() {
@@ -210,6 +315,8 @@ public class ControllerInput extends KeyboardInput implements IControllerInput {
             return;
         }
 
+        handleTouchScreen(screen);
+
         if (context instanceof ChatControllerContext ctx) handleChat(screen, ctx);
         if (!(context instanceof MenuControllerContext ctx)) return;
 
@@ -256,7 +363,7 @@ public class ControllerInput extends KeyboardInput implements IControllerInput {
             if (screen.getFocused() instanceof EditBox editBox && !(screen instanceof ChatScreen)) {
                 screen.setFocused(true);
                 screen.setFocused(editBox);
-                openVirtualKeyboard(editBox.getValue(), input -> {
+                openVirtualKeyboard(editBox.getValue(), editBox, input -> {
                     if (input == null) {
                         throw new IllegalArgumentException("Input cannot be null");
                     }
@@ -351,6 +458,78 @@ public class ControllerInput extends KeyboardInput implements IControllerInput {
         }
     }
 
+    private static final int TOUCH_DIR_NONE = 0;
+    private static final int TOUCH_DIR_UP = 1;
+    private static final int TOUCH_DIR_DOWN = 2;
+    private static final int TOUCH_DIR_LEFT = 3;
+    private static final int TOUCH_DIR_RIGHT = 4;
+
+    private void handleTouchScreen(Screen screen) {
+        if (!touch.isActive()) {
+            if (lastTouchDirection != TOUCH_DIR_NONE) {
+                releaseTouchDirection(screen, lastTouchDirection);
+                lastTouchDirection = TOUCH_DIR_NONE;
+            }
+            return;
+        }
+
+        if (touch.isJustPressed(TouchButton.JUMP)) {
+            press(screen, InputConstants.KEY_RETURN);
+            release(screen, InputConstants.KEY_RETURN);
+        }
+        if (touch.isJustPressed(TouchButton.SNEAK)) {
+            press(screen, InputConstants.KEY_ESCAPE);
+            release(screen, InputConstants.KEY_ESCAPE);
+        }
+        if (touch.consumeTap(TouchButton.ATTACK, TOUCH_HOLD_MILLIS)) {
+            press(screen, InputConstants.KEY_RETURN);
+            release(screen, InputConstants.KEY_RETURN);
+        }
+
+        Vector2f move = touch.getMovement();
+        int direction = TOUCH_DIR_NONE;
+        float absX = Math.abs(move.x);
+        float absY = Math.abs(move.y);
+        if (Math.max(absX, absY) > 0.35F) {
+            if (absY >= absX) {
+                direction = move.y < 0 ? TOUCH_DIR_UP : TOUCH_DIR_DOWN;
+            } else {
+                direction = move.x < 0 ? TOUCH_DIR_LEFT : TOUCH_DIR_RIGHT;
+            }
+        }
+
+        if (direction != lastTouchDirection) {
+            if (direction != TOUCH_DIR_NONE) {
+                Minecraft.getInstance().setLastInputType(net.minecraft.client.InputType.KEYBOARD_ARROW);
+            }
+            releaseTouchDirection(screen, lastTouchDirection);
+            pressTouchDirection(screen, direction);
+            lastTouchDirection = direction;
+        }
+    }
+
+    private static void pressTouchDirection(Screen screen, int direction) {
+        switch (direction) {
+            case TOUCH_DIR_UP -> press(screen, InputConstants.KEY_UP);
+            case TOUCH_DIR_DOWN -> press(screen, InputConstants.KEY_DOWN);
+            case TOUCH_DIR_LEFT -> press(screen, InputConstants.KEY_LEFT);
+            case TOUCH_DIR_RIGHT -> press(screen, InputConstants.KEY_RIGHT);
+            default -> {
+            }
+        }
+    }
+
+    private static void releaseTouchDirection(Screen screen, int direction) {
+        switch (direction) {
+            case TOUCH_DIR_UP -> release(screen, InputConstants.KEY_UP);
+            case TOUCH_DIR_DOWN -> release(screen, InputConstants.KEY_DOWN);
+            case TOUCH_DIR_LEFT -> release(screen, InputConstants.KEY_LEFT);
+            case TOUCH_DIR_RIGHT -> release(screen, InputConstants.KEY_RIGHT);
+            default -> {
+            }
+        }
+    }
+
     /**
      * Minecraft 26.3 uses the first {@link KeyEvent} component for the SDL scancode
      * and the second one for the SDL keycode. Screen navigation reads the keycode,
@@ -386,7 +565,7 @@ public class ControllerInput extends KeyboardInput implements IControllerInput {
         EditBox val = screen.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findAny().orElse(null);
         if (chatContext.openKeyboard.getAction().isJustPressed()) {
             if (val != null) {
-                openVirtualKeyboard(val.getValue(), input -> {
+                openVirtualKeyboard(val.getValue(), val, input -> {
                     if (input == null) {
                         throw new IllegalArgumentException("Input cannot be null");
                     }
@@ -411,9 +590,17 @@ public class ControllerInput extends KeyboardInput implements IControllerInput {
     public void updateScreen(Screen screen) {
         screenWasOpen = screen != null;
 
+        Minecraft mc = Minecraft.getInstance();
+        touch.setWorldInteractionEnabled(false);
+        touch.update(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
+        if (touch.isActive()) {
+            ControllerX.get().forceSetInputType(InputType.TOUCHSCREEN, 10);
+        }
+        releaseTouchState(mc);
+        touch.consumeLook(touchLook);
+
         if (pollEvents()) return;
 
-        Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
 
         if (screen != null) {
@@ -422,6 +609,9 @@ public class ControllerInput extends KeyboardInput implements IControllerInput {
                 return;
             }
             handleScreen(player, screen);
+            updateTouchKeyboardFocus(screen);
+        } else {
+            lastTouchFocus = null;
         }
     }
 
@@ -432,24 +622,64 @@ public class ControllerInput extends KeyboardInput implements IControllerInput {
         ControllerX.get().virtualKeyboard.close();
     }
 
-    @Override
-    public void openVirtualKeyboard(VirtualKeyboardEditCallback callback) {
-        openVirtualKeyboard("", callback);
+    /** Opens the on-screen keyboard when touch input focuses an edit box. */
+    @ApiStatus.Internal
+    public void tryOpenVirtualKeyboard(Screen screen) {
+        if (virtualKeyboardOpen || screen == null || screen == mod.virtualKeyboard.getScreen()) return;
+        if (!Config.get().enableVirtualKeyboard) return;
+        // Keyboard/mouse input (including clicks on an EditBox) must not bring up
+        // the on-screen keyboard; only touch input is allowed to do that.
+        if (mod.getInputType() != InputType.TOUCHSCREEN) return;
+        if (!touch.isActive() && !touch.isRecentlyActive()) return;
+        if (!(screen.getFocused() instanceof EditBox editBox)) return;
+
+        if (screen instanceof ChatScreen) {
+            Renderable focused = screen.getFocused() instanceof Renderable r ? r : null;
+            openVirtualKeyboard(editBox.getValue(), focused, editBox::setValue, () -> {
+                Screen current = Minecraft.getInstance().gui.screen();
+                if (current == null) return;
+                press(current, InputConstants.KEY_RETURN);
+                release(current, InputConstants.KEY_RETURN);
+            });
+        } else {
+            openVirtualKeyboard(editBox.getValue(), editBox, editBox::setValue);
+        }
+    }
+
+    private void updateTouchKeyboardFocus(Screen screen) {
+        GuiEventListener focused = screen == null ? null : screen.getFocused();
+        if (focused == lastTouchFocus) return;
+
+        lastTouchFocus = focused;
+        // Focus also changes from keyboard and controller navigation. Only a
+        // touch gesture that moved focus onto the field may open the keyboard.
+        if (touch.isActive() && focused instanceof EditBox) tryOpenVirtualKeyboard(screen);
     }
 
     @Override
-    public void openVirtualKeyboard(@NotNull String value, VirtualKeyboardEditCallback callback) {
+    public void openVirtualKeyboard(VirtualKeyboardEditCallback callback) {
+        Screen screen = Minecraft.getInstance().gui.screen();
+        Renderable renderable1 = screen.getFocused() instanceof Renderable r ? r : null;
+        openVirtualKeyboard("", renderable1, callback);
+    }
+
+    @Override
+    public void openVirtualKeyboard(@NotNull String value, Renderable renderable, VirtualKeyboardEditCallback callback) {
         if (!Config.get().enableVirtualKeyboard) return;
 
         virtualKeyboardValue = value;
         virtualKeyboardOpen = true;
 
+        this.focused = renderable;
+
         ControllerX.get().virtualKeyboard.open(callback, () -> callback.onInput(mod.virtualKeyboard.getScreen().getInput()));
     }
 
-    public void openVirtualKeyboard(@NotNull String value, VirtualKeyboardEditCallback callback, VirtualKeyboardSubmitCallback submitCallback) {
+    public void openVirtualKeyboard(@NotNull String value, Renderable renderable, VirtualKeyboardEditCallback callback, VirtualKeyboardSubmitCallback submitCallback) {
         virtualKeyboardValue = value;
         virtualKeyboardOpen = true;
+
+        this.focused = renderable;
 
         ControllerX.get().virtualKeyboard.open(callback, submitCallback);
     }
@@ -677,5 +907,9 @@ public class ControllerInput extends KeyboardInput implements IControllerInput {
     public void interceptInputOnce(InterceptCallback callback) {
         interceptCallback = callback;
         IInterceptInvalidation = new CountInvalidationI(1);
+    }
+
+    public Renderable getFocused() {
+        return focused;
     }
 }

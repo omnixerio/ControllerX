@@ -13,7 +13,8 @@ import org.spongepowered.asm.mixin.injection.At;
 public class KeyboardHandlerMixin {
     @WrapOperation(method = "keyPress", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;set(Lcom/mojang/blaze3d/platform/InputConstants$Key;Z)V"))
     private void onKeyPress(InputConstants.Key key, boolean held, Operation<Void> original) {
-        if (ControllerX.get().getInputType() == InputType.CONTROLLER) {
+        InputType type = ControllerX.get().getInputType();
+        if (type == InputType.CONTROLLER || type == InputType.TOUCHSCREEN) {
             ControllerX.get().setInputType(InputType.KEYBOARD_AND_MOUSE);
             original.call(key, held);
         } else {

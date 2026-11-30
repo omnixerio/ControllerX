@@ -20,7 +20,8 @@ public abstract class KeyboardInputMixin extends ClientInput {
     @Inject(method = "tick", at = @At("RETURN"))
     private void onTick(CallbackInfo ci) {
         ControllerInput input = ControllerX.get().input;
-        if (ControllerX.get().getInputType() == InputType.CONTROLLER) {
+        if (ControllerX.get().getInputType() == InputType.CONTROLLER
+                || ControllerX.get().getInputType() == InputType.TOUCHSCREEN) {
             if (input.getMoveVector().x != 0f || input.getMoveVector().y != 0f) {
                 moveVector = input.getMoveVector();
             }

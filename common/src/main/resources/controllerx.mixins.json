@@ -4,9 +4,13 @@
   "compatibilityLevel": "JAVA_25",
   "minVersion": "0.8",
   "client": [
+    "GuiMixin",
+    "MinecraftMixin",
+    "MouseHandlerMixin",
     "accessors.AbstractContainerScreenAccessor",
     "accessors.ChatComponentAccessor",
-    "accessors.KeyMappingAccessor"
+    "accessors.KeyMappingAccessor",
+    "accessors.MinecraftAccessor"
   ],
   "mixins": [
   ],

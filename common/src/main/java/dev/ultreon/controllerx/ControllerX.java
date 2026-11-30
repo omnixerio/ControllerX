@@ -24,7 +24,9 @@ import dev.ultreon.controllerx.api.ControllerContext;
 import dev.ultreon.controllerx.config.Config;
 import dev.ultreon.controllerx.gui.ControllerHud;
 import dev.ultreon.controllerx.gui.KeyboardHud;
+import dev.ultreon.controllerx.gui.TouchControlsOverlay;
 import dev.ultreon.controllerx.input.ControllerInput;
+import dev.ultreon.controllerx.input.TouchInput;
 import dev.ultreon.controllerx.api.input.InputType;
 import dev.ultreon.controllerx.api.input.keyboard.keyboard.KeyboardLayouts;
 import net.minecraft.client.DeltaTracker;
@@ -56,13 +58,17 @@ public abstract class ControllerX implements IControllerX {
     public static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     public static final Logger LOGGER = LoggerFactory.getLogger("ControllerX");
     public static final String BINDINGS_DIRECTORY = "config/controllerx-bindings";
+    /** One wheel notch is worth this many GUI pixels when translating a touch drag. */
+    private static final double TOUCH_SCROLL_PIXELS = 32.0D;
 
     private static ControllerX instance;
 
     public ControllerInput input;
+    public TouchInput touchInput;
     public boolean skippedWarning;
-    private ControllerHud controllerHud;
+    public ControllerHud controllerHud;
     private KeyboardHud keyboardHud;
+    private TouchControlsOverlay touchControlsOverlay;
     private InputType inputType = InputType.KEYBOARD_AND_MOUSE;
     private int inputCooldown;
     private boolean canChangeInput = true;
@@ -124,8 +130,13 @@ public abstract class ControllerX implements IControllerX {
     private void tickInput(Minecraft minecraft) {
         Screen screen = minecraft.gui.screen();
 
+        // Gameplay input must be sampled on the game tick, before Minecraft
+        // consumes key mappings. Sampling it from the HUD renderer meant a tap
+        // released between frames queued its click too late for that tick.
         if (screen != null) {
             input.updateScreen(screen);
+        } else {
+            input.update();
         }
 
         if (inputCooldown > 0) {
@@ -152,10 +163,13 @@ public abstract class ControllerX implements IControllerX {
         backend.init();
 
         ClientLifecycleEvent.CLIENT_STOPPING.register(ControllerX::quitGame);
+        touchInput = new TouchInput();
+        touchInput.init();
         input = new ControllerInput(this);
 
         controllerHud = new ControllerHud();
         keyboardHud = new KeyboardHud();
+        touchControlsOverlay = new TouchControlsOverlay(touchInput);
 
         registerEvents();
 
@@ -191,6 +205,7 @@ public abstract class ControllerX implements IControllerX {
         ClientScreenInputEvent.KEY_RELEASED_PRE.register(this::keyReleased);
         ClientScreenInputEvent.CHAR_TYPED_PRE.register(this::charTyped);
         ClientScreenInputEvent.MOUSE_CLICKED_PRE.register(this::mouseClicked);
+        ClientScreenInputEvent.MOUSE_CLICKED_POST.register(this::mouseClickedPost);
         ClientScreenInputEvent.MOUSE_DRAGGED_PRE.register(this::mouseDragged);
         ClientScreenInputEvent.MOUSE_SCROLLED_PRE.register(this::mouseScrolled);
         ClientScreenInputEvent.MOUSE_RELEASED_PRE.register(this::mouseReleased);
@@ -206,6 +221,19 @@ public abstract class ControllerX implements IControllerX {
 
     private static boolean isUsingVirtualKeyboard(Minecraft minecraft) {
         return IControllerX.get().getInput().isVirtualKeyboardOpen();
+    }
+
+    /** Touch events are also delivered as mouse events by SDL; don't let those flip the input mode back. */
+    private boolean isTouchActive() {
+        return dev.ultreon.controllerx.Config.get().enableTouchControls
+                && touchInput != null && touchInput.isFingerDown();
+    }
+
+    /** Prevent SDL's synthetic mouse events from also clicking widgets under the virtual controls. */
+    private boolean isTouchOnControl(MouseButtonEvent event) {
+        return Minecraft.getInstance().gui.screen() == null
+                && touchInput != null && input != null && !input.isVirtualKeyboardOpen()
+                && touchInput.isRecentlyActive() && touchInput.isControlAt(event.x(), event.y());
     }
 
     private void clientStarted(Minecraft instance) {
@@ -228,10 +256,13 @@ public abstract class ControllerX implements IControllerX {
 
         controllerHud.extractRenderState(gfx, partialTicks.getRealtimeDeltaTicks());
         keyboardHud.extractRenderState(gfx, partialTicks.getRealtimeDeltaTicks());
-        input.update();
+        touchControlsOverlay.extractRenderState(gfx, partialTicks.getRealtimeDeltaTicks());
     }
 
-    private static void quitGame(Minecraft instance) {
+    private static void quitGame(Minecraft minecraft) {
+        if (ControllerX.instance != null && ControllerX.instance.touchInput != null) {
+            ControllerX.instance.touchInput.close();
+        }
         backend.quit();
     }
 
@@ -320,7 +351,8 @@ public abstract class ControllerX implements IControllerX {
     }
 
     private EventResult mouseClicked(Minecraft client, Screen screen, MouseButtonEvent event, boolean doubleClick) {
-        setInputType(InputType.KEYBOARD_AND_MOUSE);
+        if (isTouchOnControl(event)) return EventResult.interruptFalse();
+        if (!isTouchActive()) setInputType(InputType.KEYBOARD_AND_MOUSE);
         if (input.isVirtualKeyboardOpen()) {
             virtualKeyboard.getScreen().mouseClicked(event, doubleClick);
             return EventResult.interruptFalse();
@@ -328,17 +360,38 @@ public abstract class ControllerX implements IControllerX {
         return EventResult.pass();
     }
 
+    private EventResult mouseClickedPost(Minecraft client, Screen screen, MouseButtonEvent event, boolean doubleClick) {
+        input.tryOpenVirtualKeyboard(screen);
+        return EventResult.pass();
+    }
+
     private EventResult mouseDragged(Minecraft client, Screen screen, MouseButtonEvent event, double dx, double dy) {
-        setInputType(InputType.KEYBOARD_AND_MOUSE);
+        if (isTouchOnControl(event)) return EventResult.interruptFalse();
+        if (!isTouchActive()) setInputType(InputType.KEYBOARD_AND_MOUSE);
         if (input.isVirtualKeyboardOpen()) {
             virtualKeyboard.getScreen().mouseDragged(event, dx, dy);
             return EventResult.interruptFalse();
         }
+
+        // SDL reports a finger drag as a mouse drag. Vanilla only scrolls while
+        // dragging the scrollbar itself, so translate the drag into wheel input
+        // for whatever scrollable widget is under the finger instead.
+        if (screen != null && isTouchActive()) {
+            double amountX = dx / TOUCH_SCROLL_PIXELS;
+            double amountY = dy / TOUCH_SCROLL_PIXELS;
+            if ((amountX != 0.0D || amountY != 0.0D)
+                    && screen.mouseScrolled(event.x(), event.y(), amountX, amountY)) {
+                // The widget consumed the scroll; don't also run its drag
+                // handling for the same motion.
+                return EventResult.interruptFalse();
+            }
+        }
+
         return EventResult.pass();
     }
 
     private EventResult mouseScrolled(Minecraft client, Screen screen, double mouseX, double mouseY, double amountX, double amountY) {
-        setInputType(InputType.KEYBOARD_AND_MOUSE);
+        if (!isTouchActive()) setInputType(InputType.KEYBOARD_AND_MOUSE);
         if (input.isVirtualKeyboardOpen()) {
             virtualKeyboard.getScreen().mouseScrolled(mouseX, mouseY, amountX, amountY);
             return EventResult.interruptFalse();
@@ -347,7 +400,8 @@ public abstract class ControllerX implements IControllerX {
     }
 
     private EventResult mouseReleased(Minecraft client, Screen screen, MouseButtonEvent event) {
-        setInputType(InputType.KEYBOARD_AND_MOUSE);
+        if (isTouchOnControl(event)) return EventResult.interruptFalse();
+        if (!isTouchActive()) setInputType(InputType.KEYBOARD_AND_MOUSE);
         if (input.isVirtualKeyboardOpen()) {
             virtualKeyboard.getScreen().mouseReleased(event);
             return EventResult.interruptFalse();

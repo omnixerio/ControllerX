@@ -12,6 +12,50 @@ import org.jetbrains.annotations.ApiStatus;
 
 @ApiStatus.Experimental
 public class Keycap extends Button {
+
+    public static final int KC_LMETA = 0xff1e;
+    public static final int KC_LALT = 0xff1c;
+    public static final int KC_LSHIFT = 0xff1d;
+    public static final int KC_LCTRL = 0xff1b;
+    public static final int KC_ESC = 0x001b;
+    public static final int KC_RCTRL = 0xff1f;
+    public static final int KC_RSHIFT = 0xff20;
+    public static final int KC_ALT_GR = 0xff21;
+    public static final int KC_RMETA = 0xff22;
+    public static final int KC_LEFT = 0x0003;
+    public static final int KC_RIGHT = 0x0004;
+    public static final int KC_UP = 0x0005;
+    public static final int KC_DOWN = 0x0006;
+    public static final int KC_SCROLLOCK = 0x0002;
+    public static final int KC_NUMLOCK = 0x0001;
+    public static final char KC_CAPSLOCK = '\f';
+    public static final char KC_TAB = '\t';
+    public static final char KC_BACKSPACE = '\b';
+    public static final int KC_F1 = 0xff23;
+    public static final int KC_F2 = 0xff24;
+    public static final int KC_F24 = 0xff3a;
+    public static final int KC_F23 = 0xff39;
+    public static final int KC_F22 = 0xff38;
+    public static final int KC_F3 = 0xff25;
+    public static final int KC_F4 = 0xff26;
+    public static final int KC_F5 = 0xff27;
+    public static final int KC_F6 = 0xff28;
+    public static final int KC_F7 = 0xff29;
+    public static final int KC_F8 = 0xff2a;
+    public static final int KC_F9 = 0xff2b;
+    public static final int KC_F10 = 0xff2c;
+    public static final int KC_F11 = 0xff2d;
+    public static final int KC_F12 = 0xff2e;
+    public static final int KC_F13 = 0xff2f;
+    public static final int KC_F14 = 0xff30;
+    public static final int KC_F15 = 0xff31;
+    public static final int KC_F16 = 0xff32;
+    public static final int KC_F17 = 0xff33;
+    public static final int KC_F18 = 0xff34;
+    public static final int KC_F19 = 0xff35;
+    public static final int KC_F20 = 0xff36;
+    public static final int KC_F21 = 0xff37;
+
     private static final Identifier TEXTURE = ControllerX.res("keycap");
     private static final Identifier TEXTURE_SEL = ControllerX.res("keycap_sel");
 
@@ -30,7 +74,7 @@ public class Keycap extends Button {
     }
 
     private Keycap(int x, int y, int row, int column, char character, Key key, String label, Button.OnPress onPress) {
-        super(x, y, Math.max(Minecraft.getInstance().font.width(label) + 4, key != null ? key.width() : 16),
+        super(x, y, Math.max(Keycap.width(character) + 4, key != null ? Keycap.width(character) : 16),
                 key != null ? key.height() : 16, Component.literal(label), onPress, _ -> Component.empty());
 
         this.key = key;
@@ -69,6 +113,19 @@ public class Keycap extends Button {
     }
 
     public static int width(char c) {
+        if (c == KC_LSHIFT) return 44;
+        if (c == KC_RSHIFT) return 44;
+        if (c == KC_TAB) return 28;
+        if (c == KC_CAPSLOCK) return 34;
+        if (c == KC_BACKSPACE) return 28;
+        if (c == KC_LMETA) return 28;
+        if (c == KC_RMETA) return 28;
+        if (c == KC_LCTRL) return 28;
+        if (c == KC_RCTRL) return 28;
+        if (c == KC_LALT) return 28;
+        if (c == KC_ALT_GR) return 28;
+        if (c == ' ') return 110;
+
         return Math.max(Minecraft.getInstance().font.width(label(c)) + 4, 16);
     }
 
@@ -160,57 +217,57 @@ public class Keycap extends Button {
                 case '{' -> { return LEFT_BRACE; }
                 case '}' -> { return RIGHT_BRACE; }
                 case ' ' -> { return SPACE; }
-                case '\b' -> { return BACKSPACE; }
-                case '\t' -> { return TAB; }
+                case KC_BACKSPACE -> { return BACKSPACE; }
+                case KC_TAB -> { return TAB; }
                 case '\n', '\r' -> { return ENTER; }
 
                 // Lock keys
-                case '\f' -> { return CAPS_LOCK; }
-                case 0x0002 -> { return SCROLL_LOCK; }
-                case 0x0001 -> { return NUM_LOCK; }
+                case KC_CAPSLOCK -> { return CAPS_LOCK; }
+                case KC_SCROLLOCK -> { return SCROLL_LOCK; }
+                case KC_NUMLOCK -> { return NUM_LOCK; }
 
                 // Navigation keys
-                case 0x0003 -> { return LEFT_ARROW; }
-                case 0x0004 -> { return RIGHT_ARROW; }
-                case 0x0005 -> { return UP_ARROW; }
-                case 0x0006 -> { return DOWN_ARROW; }
+                case KC_LEFT -> { return LEFT_ARROW; }
+                case KC_RIGHT -> { return RIGHT_ARROW; }
+                case KC_UP -> { return UP_ARROW; }
+                case KC_DOWN -> { return DOWN_ARROW; }
 
                 // Modifier keys
-                case 0x001b -> { return ESCAPE; }
-                case 0xff1b -> { return LEFT_CONTROL; }
-                case 0xff1d -> { return LEFT_SHIFT; }
-                case 0xff1c -> { return LEFT_ALT; }
-                case 0xff1e -> { return LEFT_META; }
-                case 0xff1f -> { return RIGHT_CONTROL; }
-                case 0xff20 -> { return RIGHT_SHIFT; }
-                case 0xff21 -> { return ALT_GR; }
-                case 0xff22 -> { return RIGHT_META; }
+                case KC_ESC -> { return ESCAPE; }
+                case KC_LCTRL -> { return LEFT_CONTROL; }
+                case KC_LSHIFT -> { return LEFT_SHIFT; }
+                case KC_LALT -> { return LEFT_ALT; }
+                case KC_LMETA -> { return LEFT_META; }
+                case KC_RCTRL -> { return RIGHT_CONTROL; }
+                case KC_RSHIFT -> { return RIGHT_SHIFT; }
+                case KC_ALT_GR-> { return ALT_GR; }
+                case KC_RMETA -> { return RIGHT_META; }
 
                 // Function keys
-                case 0xff23 -> { return F1; }
-                case 0xff24 -> { return F2; }
-                case 0xff25 -> { return F3; }
-                case 0xff26 -> { return F4; }
-                case 0xff27 -> { return F5; }
-                case 0xff28 -> { return F6; }
-                case 0xff29 -> { return F7; }
-                case 0xff2a -> { return F8; }
-                case 0xff2b -> { return F9; }
-                case 0xff2c -> { return F10; }
-                case 0xff2d -> { return F11; }
-                case 0xff2e -> { return F12; }
-                case 0xff2f -> { return F13; }
-                case 0xff30 -> { return F14; }
-                case 0xff31 -> { return F15; }
-                case 0xff32 -> { return F16; }
-                case 0xff33 -> { return F17; }
-                case 0xff34 -> { return F18; }
-                case 0xff35 -> { return F19; }
-                case 0xff36 -> { return F20; }
-                case 0xff37 -> { return F21; }
-                case 0xff38 -> { return F22; }
-                case 0xff39 -> { return F23; }
-                case 0xff3a -> { return F24; }
+                case KC_F1 -> { return F1; }
+                case KC_F2 -> { return F2; }
+                case KC_F3 -> { return F3; }
+                case KC_F4 -> { return F4; }
+                case KC_F5 -> { return F5; }
+                case KC_F6 -> { return F6; }
+                case KC_F7 -> { return F7; }
+                case KC_F8 -> { return F8; }
+                case KC_F9 -> { return F9; }
+                case KC_F10 -> { return F10; }
+                case KC_F11 -> { return F11; }
+                case KC_F12 -> { return F12; }
+                case KC_F13 -> { return F13; }
+                case KC_F14 -> { return F14; }
+                case KC_F15 -> { return F15; }
+                case KC_F16 -> { return F16; }
+                case KC_F17 -> { return F17; }
+                case KC_F18 -> { return F18; }
+                case KC_F19 -> { return F19; }
+                case KC_F20 -> { return F20; }
+                case KC_F21 -> { return F21; }
+                case KC_F22 -> { return F22; }
+                case KC_F23 -> { return F23; }
+                case KC_F24 -> { return F24; }
                 default -> { return null; }
             }
         }
@@ -218,14 +275,14 @@ public class Keycap extends Button {
         @Override
         public String toString() {
             return switch (this) {
-                case LEFT_SHIFT, RIGHT_SHIFT -> Util.getPlatform() == Util.OS.OSX ? "⇧" : "Shift";
+                case LEFT_SHIFT, RIGHT_SHIFT -> Util.getPlatform() == Util.OS.OSX ? "⇧" : " Shift ";
                 case LEFT_CONTROL, RIGHT_CONTROL -> Util.getPlatform() == Util.OS.OSX ? "⌃" : "Ctrl";
                 case LEFT_ALT, RIGHT_ALT -> Util.getPlatform() == Util.OS.OSX ? "⌥" : "Alt";
                 case ALT_GR -> "AltGr";
                 case LEFT_META, RIGHT_META -> switch (Util.getPlatform()) {
                     case WINDOWS -> "Win";
                     case OSX -> "⌘";
-                    default -> "Meta";
+                    default -> "Super";
                 };
                 case LEFT_ARROW -> "←";
                 case RIGHT_ARROW -> "→";
@@ -260,8 +317,8 @@ public class Keycap extends Button {
                 case KEY_8 -> "8";
                 case KEY_9 -> "9";
                 case KEY_0 -> "0";
-                case SPACE -> "                          ";
-                case BACKSPACE -> "⌫";
+                case SPACE -> " ";
+                case BACKSPACE -> " <- ";
                 case TAB -> Util.getPlatform() == Util.OS.OSX ? "⇥" : "Tab";
                 case CAPS_LOCK -> Util.getPlatform() == Util.OS.OSX ? "⇪" : "Caps";
                 case ENTER -> Util.getPlatform() == Util.OS.OSX ? "↩" : "Enter";

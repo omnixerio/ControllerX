@@ -25,6 +25,10 @@ public class TextInputScreen extends Screen {
     private VirtualKeyboardEditCallback editCallback = _ -> {};
     private final List<Keycap> buttons = new ArrayList<>();
 
+    private static final int KEY_GAP = 2;
+    /** Keycap adds this much padding around the value returned by {@link Keycap#width(char)}. */
+    private static final int KEYCAP_PADDING = 4;
+
     public TextInputScreen(VirtualKeyboard virtualKeyboard) {
         super(Component.literal("Text Input"));
         this.virtualKeyboard = virtualKeyboard;
@@ -96,10 +100,10 @@ public class TextInputScreen extends Screen {
             int keyboardWidth = 0;
             for (char c : row) {
                 if (isRenderable(c)) {
-                    keyboardWidth += Keycap.width(c) + 2;
+                    keyboardWidth += buttonWidth(c) + KEY_GAP;
                 }
             }
-            addButton(keyboardWidth - 2, row, rowIdx);
+            addButton(keyboardWidth - KEY_GAP, row, rowIdx);
         }
     }
 
@@ -111,9 +115,13 @@ public class TextInputScreen extends Screen {
 
             addButton(c, x, rowIdx, column);
 
-            x += Keycap.width(c) + 2;
+            x += buttonWidth(c) + KEY_GAP;
             column++;
         }
+    }
+
+    private static int buttonWidth(char c) {
+        return Keycap.width(c) + KEYCAP_PADDING;
     }
 
     private static boolean isRenderable(char c) {

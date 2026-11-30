@@ -40,7 +40,8 @@ public class ItemSlot extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(@NotNull GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
-        if (ControllerX.get().getInputType() != InputType.CONTROLLER) return;
+        InputType type = ControllerX.get().getInputType();
+        if (type != InputType.CONTROLLER && type != InputType.TOUCHSCREEN) return;
         if (!isFocused()) return;
 
         gfx.fill(getX(), getY(), getX() + width, getY() + height, 0xff00ff00);

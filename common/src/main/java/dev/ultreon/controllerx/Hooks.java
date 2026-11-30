@@ -42,7 +42,8 @@ public class Hooks {
     }
 
     public static boolean isOnSlot(AbstractContainerScreen<?> screen) {
-        if (ControllerX.get().getInputType() != InputType.CONTROLLER) return false;
+        InputType type = ControllerX.get().getInputType();
+        if (type != InputType.CONTROLLER && type != InputType.TOUCHSCREEN) return false;
         return screen.getFocused() instanceof ItemSlot;
     }
 

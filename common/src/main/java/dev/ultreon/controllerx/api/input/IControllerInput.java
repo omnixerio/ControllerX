@@ -7,6 +7,7 @@ import dev.ultreon.controllerx.api.input.dyn.IControllerInterDynamic;
 import dev.ultreon.controllerx.api.input.keyboard.keyboard.KeyboardLayout;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Renderable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2f;
@@ -16,7 +17,7 @@ public interface IControllerInput {
 
     void openVirtualKeyboard(VirtualKeyboardEditCallback callback);
 
-    void openVirtualKeyboard(@NotNull String value, VirtualKeyboardEditCallback callback);
+    void openVirtualKeyboard(@NotNull String value, Renderable renderable, VirtualKeyboardEditCallback callback);
 
     boolean isVirtualKeyboardOpen();
 
