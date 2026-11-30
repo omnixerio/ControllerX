@@ -103,18 +103,13 @@ public class SdlControllerBackend implements IControllerBackend {
         if (!initialized || axis == SDL_GAMEPAD_AXIS_INVALID || sdlController == 0) return null;
         float v = SDL_GetGamepadAxis(sdlController, axis) / 32767f;
 
-        float deadZone = Config.get().axisDeadZone;
-        int sign = v > 0 ? 1 : -1;
+        float deadZone = Math.max(0F, Math.min(0.9F, Config.get().axisDeadZone));
+        int sign = v >= 0 ? 1 : -1;
         v = Math.abs(v);
-        if (v < deadZone) {
-            v = Math.max(0, (v - deadZone) / (1 - deadZone)) * sign;
-        } else {
-            v *= sign;
-        }
+        if (v <= deadZone) return 0f;
 
-        if (v == 0) return 0f;
-
-        return v;
+        v = Math.min(1F, (v - deadZone) / (1F - deadZone));
+        return v * sign;
     }
 
     @Override

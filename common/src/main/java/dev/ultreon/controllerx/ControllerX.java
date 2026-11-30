@@ -16,6 +16,7 @@ import dev.ultreon.controllerx.api.config.IConfig;
 import dev.ultreon.controllerx.api.extension.ICxExtension;
 import dev.ultreon.controllerx.api.input.IControllerBackend;
 import dev.ultreon.controllerx.gui.screen.ControllerXConfigScreen;
+import dev.ultreon.controllerx.gui.widget.SelfTouchScrollable;
 import dev.ultreon.controllerx.impl.ControllerMappings;
 import dev.ultreon.controllerx.api.IControllerMappings;
 import dev.ultreon.controllerx.api.IControllerX;
@@ -37,6 +38,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -244,6 +246,17 @@ public abstract class ControllerX implements IControllerX {
                 && touchInput.isRecentlyActive() && touchInput.isControlAt(event.x(), event.y());
     }
 
+    /** Let widgets with their own drag handling receive the raw touch-drag event. */
+    private static boolean isSelfTouchScrolling(GuiEventListener listener, double x, double y) {
+        if (listener instanceof SelfTouchScrollable) return true;
+        if (listener instanceof ContainerEventHandler container) {
+            return container.getChildAt(x, y)
+                    .map(child -> isSelfTouchScrolling(child, x, y))
+                    .orElse(false);
+        }
+        return false;
+    }
+
     /** The screen back button is a touch-only affordance; other input modes keep vanilla screens untouched. */
     private boolean isTouchCloseButtonActive(Screen screen) {
         return screen != null
@@ -401,6 +414,10 @@ public abstract class ControllerX implements IControllerX {
         if (input.isVirtualKeyboardOpen()) {
             virtualKeyboard.getScreen().mouseDragged(event, dx, dy);
             return EventResult.interruptFalse();
+        }
+
+        if (screen != null && isTouchActive() && isSelfTouchScrolling(screen, event.x(), event.y())) {
+            return EventResult.pass();
         }
 
         // SDL reports a finger drag as a mouse drag. Vanilla only scrolls while

@@ -14,6 +14,7 @@ public class Config {
 
     public boolean enableTouchControls = true;
     public boolean showTouchControls = false;
+    public float touchDeadzone = 8.0f;
     public float touchJoystickDeadZone = 0.12f;
     public float touchLookSensitivity = 1.0f;
 
@@ -60,6 +61,12 @@ public class Config {
         } else {
             keyboardLayout = keyboardLayout.toUpperCase(java.util.Locale.ROOT);
         }
+
+        if (!Float.isFinite(axisDeadZone)) axisDeadZone = 0.3f;
+        axisDeadZone = Math.max(0F, Math.min(0.9F, axisDeadZone));
+
+        if (!Float.isFinite(touchDeadzone)) touchDeadzone = 8.0f;
+        touchDeadzone = Math.max(0F, Math.min(64F, touchDeadzone));
 
         if (!Float.isFinite(touchJoystickDeadZone)) touchJoystickDeadZone = 0.12f;
         touchJoystickDeadZone = Math.max(0F, Math.min(0.9F, touchJoystickDeadZone));
