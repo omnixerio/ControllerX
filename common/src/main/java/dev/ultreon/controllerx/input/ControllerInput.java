@@ -181,7 +181,10 @@ public class ControllerInput extends KeyboardInput implements IControllerInput {
 
     private void applyTouchGameplay(Minecraft mc, LocalPlayer player) {
         Vector2f move = touch.getMovement();
-        moveVector = new Vec2(move.x, -move.y);
+        // Minecraft's moveVector.x is positive for left, so negate the joystick's
+        // right-positive X to match the gamepad path above. Y is down-positive here
+        // and Minecraft's forward is positive, hence the negation there too.
+        moveVector = new Vec2(-move.x, -move.y);
         leftStick.set(move.x, -move.y);
         rightStick.set(0, 0);
 
