@@ -50,8 +50,6 @@
   "controllerx.touch.button.jump": "Jump",
   "controllerx.touch.button.sneak": "Sneak",
   "controllerx.touch.button.sprint": "Sprint",
-  "controllerx.touch.button.attack": "Break / Place",
-  "controllerx.touch.button.use": "Use",
   "controllerx.touch.button.inventory": "Inventory",
   "controllerx.config.keyboard_layout.qwerty": "QWERTY",
   "controllerx.config.keyboard_layout.qwertz": "QWERTZ (German)",

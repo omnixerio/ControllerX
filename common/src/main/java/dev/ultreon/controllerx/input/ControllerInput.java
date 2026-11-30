@@ -127,6 +127,17 @@ public class ControllerInput extends KeyboardInput implements IControllerInput {
             if (context.itemLeft.getAction().isJustPressed()) GameApi.scrollHotbar(-1);
             if (context.itemRight.getAction().isJustPressed()) GameApi.scrollHotbar(1);
 
+            int tappedSlot = touch.consumeHotbarSlot();
+            if (tappedSlot >= 0) player.getInventory().setSelectedSlot(tappedSlot);
+
+            // Tapping the hotbar's right-hand inventory button is a toggle, so
+            // only one click may be queued per touch. Skip the gamepad mapping
+            // this tick as well, or a held Y button would toggle it twice.
+            boolean inventoryButtonClicked = touch.consumeInventoryButton();
+            if (inventoryButtonClicked) {
+                KeyMapping.click(((KeyMappingAccessor) mc.options.keyInventory).getKey());
+            }
+
             for (KeyMapping keyMapping : mc.options.keyMappings) {
                 ControllerAction<?> shouldClick = actionFromKeyMap(mc, keyMapping);
                 KeyMappingAccessor keyMappingAccessor = (KeyMappingAccessor) keyMapping;
@@ -136,7 +147,7 @@ public class ControllerInput extends KeyboardInput implements IControllerInput {
                 // Inventory is a toggle: queue one click per press. Holding the button must not
                 // queue more clicks, or the press that closes the menu would reopen it.
                 if (keyMapping == mc.options.keyInventory) {
-                    if (shouldClick.isJustPressed()) {
+                    if (!inventoryButtonClicked && shouldClick.isJustPressed()) {
                         KeyMapping.click(keyMappingAccessor.getKey());
                     }
                     continue;
@@ -197,12 +208,11 @@ public class ControllerInput extends KeyboardInput implements IControllerInput {
                 touch.isPressed(TouchButton.SNEAK),
                 touch.isPressed(TouchButton.SPRINT));
 
-        // Both the ATTACK button and a press directly on the world use the same
-        // gestures: hold to break/attack, short tap to place/use. World presses
-        // are ray-traced from the finger position by TouchInput and substituted
-        // into Minecraft's hit result for the tick that consumes these clicks.
-        boolean breaking = touch.isHeldFor(TouchButton.ATTACK, TOUCH_HOLD_MILLIS)
-                || (touch.isWorldGestureActive() && touch.isWorldHeldFor(TOUCH_HOLD_MILLIS));
+        // Presses directly on the world use hold to break/attack and short tap
+        // to place/use. They are ray-traced from the finger position by
+        // TouchInput and substituted into Minecraft's hit result for the tick
+        // that consumes these clicks.
+        boolean breaking = touch.isWorldGestureActive() && touch.isWorldHeldFor(TOUCH_HOLD_MILLIS);
         if (breaking) {
             KeyMappingAccessor attack = (KeyMappingAccessor) mc.options.keyAttack;
             mc.options.keyAttack.setDown(true);
@@ -212,21 +222,14 @@ public class ControllerInput extends KeyboardInput implements IControllerInput {
         }
         touchBreaking = breaking;
 
-        boolean tapped = touch.consumeTap(TouchButton.ATTACK, TOUCH_HOLD_MILLIS)
-                || touch.consumeWorldTap();
-        if (tapped) {
+        if (touch.consumeWorldTap()) {
             KeyMapping.click(((KeyMappingAccessor) mc.options.keyUse).getKey());
         }
 
-        setTouchKey(mc.options.keyUse, TouchButton.USE);
         setTouchKey(mc.options.keyJump, TouchButton.JUMP);
         setTouchKey(mc.options.keyShift, TouchButton.SNEAK);
         setTouchKey(mc.options.keySprint, TouchButton.SPRINT);
 
-        // Inventory is a toggle, so only a fresh press may click it.
-        if (touch.isJustPressed(TouchButton.INVENTORY)) {
-            KeyMapping.click(((KeyMappingAccessor) mc.options.keyInventory).getKey());
-        }
         touchKeysHeld = true;
     }
 
@@ -246,7 +249,6 @@ public class ControllerInput extends KeyboardInput implements IControllerInput {
         if (!touchKeysHeld) return;
 
         releaseTouchKey(mc.options.keyAttack);
-        releaseTouchKey(mc.options.keyUse);
         releaseTouchKey(mc.options.keyJump);
         releaseTouchKey(mc.options.keyShift);
         releaseTouchKey(mc.options.keySprint);
@@ -484,11 +486,6 @@ public class ControllerInput extends KeyboardInput implements IControllerInput {
             press(screen, InputConstants.KEY_ESCAPE);
             release(screen, InputConstants.KEY_ESCAPE);
         }
-        if (touch.consumeTap(TouchButton.ATTACK, TOUCH_HOLD_MILLIS)) {
-            press(screen, InputConstants.KEY_RETURN);
-            release(screen, InputConstants.KEY_RETURN);
-        }
-
         Vector2f move = touch.getMovement();
         int direction = TOUCH_DIR_NONE;
         float absX = Math.abs(move.x);

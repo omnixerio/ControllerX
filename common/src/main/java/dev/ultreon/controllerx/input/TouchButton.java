@@ -9,10 +9,7 @@ package dev.ultreon.controllerx.input;
 public enum TouchButton {
     JUMP("controllerx.touch.button.jump"),
     SNEAK("controllerx.touch.button.sneak"),
-    SPRINT("controllerx.touch.button.sprint"),
-    ATTACK("controllerx.touch.button.attack"),
-    USE("controllerx.touch.button.use"),
-    INVENTORY("controllerx.touch.button.inventory");
+    SPRINT("controllerx.touch.button.sprint");
 
     private final String translationKey;
 

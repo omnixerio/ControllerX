@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -19,9 +20,11 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.lwjgl.sdl.SDLTouch.SDL_GetTouchDevices;
 import static org.lwjgl.sdl.SDLTouch.SDL_GetTouchFingers;
@@ -40,6 +43,13 @@ public final class TouchInput {
     public static final int BUTTON_SIZE = 48;
     /** A press shorter than this is a tap (use/place); a longer one is a hold (attack/break). */
     public static final long TAP_MAX_MILLIS = 300L;
+    /** Geometry shared with the vanilla HUD hotbar. */
+    public static final int HOTBAR_SLOTS = 9;
+    public static final int HOTBAR_SLOT_WIDTH = 20;
+    public static final int HOTBAR_WIDTH = 182;
+    public static final int HOTBAR_HEIGHT = 22;
+    public static final int HOTBAR_OFFHAND_WIDTH = 29;
+    public static final int HOTBAR_OFFHAND_HEIGHT = 24;
 
     private static final int MARGIN = 24;
     /** Keep the projected target through the tick that consumes a queued use click. */
@@ -78,6 +88,10 @@ public final class TouchInput {
     private HitResult worldHitResult;
     private long worldTargetUntilNanos;
 
+    private final Set<FingerId> hotbarFingers = new HashSet<>();
+    private Integer pendingHotbarSlot;
+    private boolean pendingInventoryButton;
+
     public void init() {
         // Touch state is sampled from the render thread, so there is no native
         // callback to register here.
@@ -106,6 +120,9 @@ public final class TouchInput {
         worldTapPending = false;
         worldHitResult = null;
         worldTargetUntilNanos = 0L;
+        hotbarFingers.clear();
+        pendingHotbarSlot = null;
+        pendingInventoryButton = false;
     }
 
     private void pollTouchState() {
@@ -144,6 +161,7 @@ public final class TouchInput {
                 if (current.containsKey(id)) return false;
                 previousPositions.remove(id);
                 fingerStarts.remove(id);
+                hotbarFingers.remove(id);
                 return true;
             });
             if (!current.isEmpty() || removed) {
@@ -237,9 +255,25 @@ public final class TouchInput {
                         joystickCenter.y + y * JOYSTICK_RADIUS * 0.6F);
             }
 
+            float startPx = finger.start().x() * viewWidth;
+            float startPy = finger.start().y() * viewHeight;
+
+            // The vanilla hotbar is drawn as a HUD overlay, so taps on it never
+            // reach a screen. Claim them here before they can become world taps.
+            if (!consumed && worldInteractionEnabled && !hotbarFingers.contains(finger.id())) {
+                if (inventoryButtonBounds(viewWidth, viewHeight).contains(startPx, startPy)) {
+                    hotbarFingers.add(finger.id());
+                    pendingInventoryButton = true;
+                    consumed = true;
+                } else if (hotbarBounds(viewWidth, viewHeight).contains(startPx, startPy)) {
+                    hotbarFingers.add(finger.id());
+                    int slot = hotbarSlotAt(viewWidth, startPx);
+                    if (slot >= 0) pendingHotbarSlot = slot;
+                    consumed = true;
+                }
+            }
+
             if (!consumed && worldInteractionEnabled) {
-                float startPx = finger.start().x() * viewWidth;
-                float startPy = finger.start().y() * viewHeight;
                 float fromStart = distance(px, py, startPx, startPy);
 
                 if (finger.id().equals(worldFinger)) {
@@ -510,14 +544,53 @@ public final class TouchInput {
         int columnWidth = size + BUTTON_GAP;
         int rowHeight = size + BUTTON_GAP;
 
+        bottom = bottom - rowHeight;
+
         return switch (button) {
-            case ATTACK -> new Bounds(right - columnWidth, bottom, size, size);
-            case USE -> new Bounds(right, bottom, size, size);
-            case JUMP -> new Bounds(right - columnWidth, bottom - rowHeight, size, size);
-            case SNEAK -> new Bounds(right, bottom - rowHeight, size, size);
-            case SPRINT -> new Bounds(right - columnWidth, bottom - rowHeight * 2, size, size);
-            case INVENTORY -> new Bounds(right, bottom - rowHeight * 2, size, size);
+            case JUMP -> new Bounds(right, bottom, size, size);
+            case SNEAK -> new Bounds(right - columnWidth, bottom - rowHeight / 2, size, size);
+            case SPRINT -> new Bounds(right, bottom - rowHeight, size, size);
         };
+    }
+
+    /** The vanilla hotbar rectangle: {@code width/2 - 91}, {@code height - 22}, 182x22. */
+    public static Bounds hotbarBounds(int width, int height) {
+        return new Bounds(width / 2 - HOTBAR_WIDTH / 2, height - HOTBAR_HEIGHT, HOTBAR_WIDTH, HOTBAR_HEIGHT);
+    }
+
+    /** Slot under a GUI x coordinate, or {@code -1} when outside the hotbar. */
+    public static int hotbarSlotAt(int width, double x) {
+        int firstSlotX = width / 2 - 90;
+        if (x < firstSlotX || x >= firstSlotX + HOTBAR_SLOTS * HOTBAR_SLOT_WIDTH) return -1;
+        return (int) ((x - firstSlotX) / HOTBAR_SLOT_WIDTH);
+    }
+
+    /** The inventory button drawn over the right offhand slot sprite. */
+    public static Bounds inventoryButtonBounds(int width, int height) {
+        int x = width / 2 + HOTBAR_WIDTH / 2;
+        LocalPlayer player = Minecraft.getInstance().player;
+        // Vanilla claims this spot for the offhand slot when a left-handed
+        // player has an offhand item, so move the button past it.
+        if (player != null && !player.getOffhandItem().isEmpty()
+                && player.getMainArm() == HumanoidArm.LEFT) {
+            x += HOTBAR_OFFHAND_WIDTH + 6;
+        }
+        return new Bounds(x, height - HOTBAR_OFFHAND_HEIGHT + 1,
+                HOTBAR_OFFHAND_WIDTH, HOTBAR_OFFHAND_HEIGHT);
+    }
+
+    /** Consumes the hotbar slot tapped since the last gameplay tick. */
+    public int consumeHotbarSlot() {
+        int slot = pendingHotbarSlot == null ? -1 : pendingHotbarSlot;
+        pendingHotbarSlot = null;
+        return slot;
+    }
+
+    /** Consumes the inventory button tap since the last gameplay tick. */
+    public boolean consumeInventoryButton() {
+        boolean pressed = pendingInventoryButton;
+        pendingInventoryButton = false;
+        return pressed;
     }
 
     /** True when a GUI click lands on one of the drawn virtual controls. */
@@ -527,6 +600,9 @@ public final class TouchInput {
         for (TouchButton button : TouchButton.values()) {
             if (bounds(button).contains(x, y)) return true;
         }
+
+        if (hotbarBounds(viewWidth, viewHeight).contains(x, y)) return true;
+        if (inventoryButtonBounds(viewWidth, viewHeight).contains(x, y)) return true;
 
         double dx = x - joystickCenter.x;
         double dy = y - joystickCenter.y;

@@ -2,6 +2,7 @@ package dev.ultreon.controllerx;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.architectury.event.EventResult;
 import dev.architectury.event.events.client.ClientGuiEvent;
 import dev.architectury.event.events.client.ClientLifecycleEvent;
@@ -156,6 +157,9 @@ public abstract class ControllerX implements IControllerX {
             virtualKeyboard.extractRenderState(gfx, mouseX, mouseY, partialTicks);
             return;
         }
+        if (screen != null) {
+            touchControlsOverlay.extractScreenCloseButton(gfx, mouseX, mouseY);
+        }
         controllerHud.extractRenderState(gfx, partialTicks);
     }
 
@@ -238,6 +242,21 @@ public abstract class ControllerX implements IControllerX {
         return Minecraft.getInstance().gui.screen() == null
                 && touchInput != null && input != null && !input.isVirtualKeyboardOpen()
                 && touchInput.isRecentlyActive() && touchInput.isControlAt(event.x(), event.y());
+    }
+
+    /** The screen back button is a touch-only affordance; other input modes keep vanilla screens untouched. */
+    private boolean isTouchCloseButtonActive(Screen screen) {
+        return screen != null
+                && dev.ultreon.controllerx.Config.get().enableTouchControls
+                && input != null && !input.isVirtualKeyboardOpen()
+                && getInputType() == InputType.TOUCHSCREEN;
+    }
+
+    private boolean isTouchCloseButtonClicked(Minecraft client, Screen screen, MouseButtonEvent event) {
+        return event.button() == InputConstants.MOUSE_BUTTON_LEFT
+                && isTouchCloseButtonActive(screen)
+                && TouchControlsOverlay.closeButtonBounds(client.getWindow().getGuiScaledWidth())
+                        .contains(event.x(), event.y());
     }
 
     private void clientStarted(Minecraft instance) {
@@ -355,6 +374,12 @@ public abstract class ControllerX implements IControllerX {
     }
 
     private EventResult mouseClicked(Minecraft client, Screen screen, MouseButtonEvent event, boolean doubleClick) {
+        if (isTouchCloseButtonClicked(client, screen, event)) {
+            // Screen.onClose() returns to the parent screen (or the game) just
+            // like Escape does, but without synthesising a key event.
+            screen.onClose();
+            return EventResult.interruptFalse();
+        }
         if (isTouchOnControl(event)) return EventResult.interruptFalse();
         if (!isTouchActive()) setInputType(InputType.KEYBOARD_AND_MOUSE);
         if (input.isVirtualKeyboardOpen()) {
@@ -370,6 +395,7 @@ public abstract class ControllerX implements IControllerX {
     }
 
     private EventResult mouseDragged(Minecraft client, Screen screen, MouseButtonEvent event, double dx, double dy) {
+        if (isTouchCloseButtonClicked(client, screen, event)) return EventResult.interruptFalse();
         if (isTouchOnControl(event)) return EventResult.interruptFalse();
         if (!isTouchActive()) setInputType(InputType.KEYBOARD_AND_MOUSE);
         if (input.isVirtualKeyboardOpen()) {
@@ -404,6 +430,7 @@ public abstract class ControllerX implements IControllerX {
     }
 
     private EventResult mouseReleased(Minecraft client, Screen screen, MouseButtonEvent event) {
+        if (isTouchCloseButtonClicked(client, screen, event)) return EventResult.interruptFalse();
         if (isTouchOnControl(event)) return EventResult.interruptFalse();
         if (!isTouchActive()) setInputType(InputType.KEYBOARD_AND_MOUSE);
         if (input.isVirtualKeyboardOpen()) {
