@@ -437,6 +437,902 @@ public class KeyboardLayouts {
     );
 
 
+    /** Dutch QWERTY. */
+    public static final KeyboardLayout QWERTY_NL = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tqwertyuiop[]\\",
+                    "\fasdfghjkl;'\n",
+                    "\uFF1Dzxcvbnm,./\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_+\b",
+                    "\tQWERTYUIOP{}|",
+                    "\fASDFGHJKL:\"\n",
+                    "\uFF1DZXCVBNM;:?\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "\u0000¡²³¤€¼½¾‘’¥×\b",
+                    "\tqw€rtyuiop[]\\",
+                    "\fasdfghjkl;'\n",
+                    "\uFF1Dzxcvbnm,./\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¡¹²³€¼½¾‘’¥×÷\b",
+                    "\tQW€RTYUIOP{}|",
+                    "\fASDFGHJKL:\"\n",
+                    "\uFF1DZXCVBNM;:?\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Finnish QWERTY. */
+    public static final KeyboardLayout QWERTY_FI = layout(
+            rows(
+                    "§1234567890+'\b",
+                    "\tqwertyuiopå¨\\",
+                    "\fasdfghjklöä\n",
+                    "\uFF1Dzxcvbnm,.-\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "°!\"#$%^&*()=?\b",
+                    "\tQWERTYUIOPÅ¨|",
+                    "\fASDFGHJKLÖÄ\n",
+                    "\uFF1DZXCVBNM;:_\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Icelandic QWERTY. */
+    public static final KeyboardLayout QWERTY_IS = layout(
+            rows(
+                    "°1234567890-'\b",
+                    "\tqwertyuiopóð\\",
+                    "\fasdfghjklæþ\n",
+                    "\uFF1Dzxcvbnm,.;\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_?\b",
+                    "\tQWERTYUIOPÓÐ|",
+                    "\fASDFGHJKLÆÞ\n",
+                    "\uFF1DZXCVBNM;:_\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Irish QWERTY. */
+    public static final KeyboardLayout QWERTY_IE = layout(
+            rows(
+                    "¬1234567890-=\b",
+                    "\tqwertyuiop[]\\",
+                    "\fasdfghjkl;'\n",
+                    "\uFF1Dzxcvbnm,./\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "`!\"#$%^&*()_+\b",
+                    "\tQWERTYUIOP{}|",
+                    "\fASDFGHJKL:\"\n",
+                    "\uFF1DZXCVBNM;:?\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Austrian QWERTZ. */
+    public static final KeyboardLayout QWERTZ_AT = layout(
+            rows(
+                    "^1234567890ß´\b",
+                    "\tqwertzuiopü+\\",
+                    "\fasdfghjklöä\n",
+                    "\uFF1Dyxcvbnm,.-\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "°!\"§$%&/()=?`\b",
+                    "\tQWERTZUIOPÜ*|",
+                    "\fASDFGHJKLÖÄ\n",
+                    "\uFF1DYXCVBNM;:_\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Czech QWERTZ. */
+    public static final KeyboardLayout QWERTZ_CZ = layout(
+            rows(
+                    "˝1234567890-=\b",
+                    "\tqwertzuiopú+é",
+                    "\fasdfghjklňš\n",
+                    "\uFF1Dzxcvbnm,.-\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "°!\"#$%^&*()_+\b",
+                    "\tQWERTZUIOPÚ+É",
+                    "\fASDFGHJKLŇŠ\n",
+                    "\uFF1DZXCVBNM;:_\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Slovak QWERTZ. */
+    public static final KeyboardLayout QWERTZ_SK = layout(
+            rows(
+                    "˝1234567890-=\b",
+                    "\tqwertzuiopú+é",
+                    "\fasdfghjklôš\n",
+                    "\uFF1Dzxcvbnm,.-\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "°!\"#$%^&*()_+\b",
+                    "\tQWERTZUIOPÚ+É",
+                    "\fASDFGHJKLÔŠ\n",
+                    "\uFF1DZXCVBNM;:_\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Slovenian QWERTZ. */
+    public static final KeyboardLayout QWERTZ_SI = layout(
+            rows(
+                    "˝1234567890-=\b",
+                    "\tqwertzuiopšđ\\",
+                    "\fasdfghjklčž\n",
+                    "\uFF1Dzxcvbnm,.-\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "°!\"#$%^&*()_+\b",
+                    "\tQWERTZUIOPŠĐ|",
+                    "\fASDFGHJKLČŽ\n",
+                    "\uFF1DZXCVBNM;:_\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Croatian QWERTZ. */
+    public static final KeyboardLayout QWERTZ_HR = layout(
+            rows(
+                    "¬1234567890-=\b",
+                    "\tqwertzuiopšđ\\",
+                    "\fasdfghjklčć\n",
+                    "\uFF1Dzxcvbnm,.-\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "`!\"#$%^&*()_+\b",
+                    "\tQWERTZUIOPŠĐ|",
+                    "\fASDFGHJKLČĆ\n",
+                    "\uFF1DZXCVBNM;:_\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Romanian QWERTY. */
+    public static final KeyboardLayout QWERTY_RO = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tqwertyuiop[]\\",
+                    "\fasdfghjkl;'\n",
+                    "\uFF1Dzxcvbnm,./\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_+\b",
+                    "\tQWERTYUIOP{}|",
+                    "\fASDFGHJKL:\"\n",
+                    "\uFF1DZXCVBNM;:?\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Bulgarian QWERTY. */
+    public static final KeyboardLayout QWERTY_BG = layout(
+            rows(
+                    "ё1234567890-=\b",
+                    "\tйцукенгшщзхъ\\",
+                    "\fфывапролджэ\n",
+                    "\uFF1Dячсмитьбю.\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "Ё!\"#$%^&*()_+\b",
+                    "\tЙЦУКЕНГШЩЗХЪ|",
+                    "\fФЫВАПРОЛДЖЭ\n",
+                    "\uFF1DЯЧСМИТьБЮ,\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Macedonian QWERTY. */
+    public static final KeyboardLayout QWERTY_MK = layout(
+            rows(
+                    "ё1234567890-=\b",
+                    "\tйцукенгшщзхъ\\",
+                    "\fфывапролджэ\n",
+                    "\uFF1Dячсмитьбю.\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "Ё!\"#$%^&*()_+\b",
+                    "\tЙЦУКЕНГШЩЗХЪ|",
+                    "\fФЫВАПРОЛДЖК\n",
+                    "\uFF1DЯЧСМИТьБЮ,\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Albanian QWERTY. */
+    public static final KeyboardLayout QWERTY_AL = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tqwertyuiop[]\\",
+                    "\fasdfghjkl;'\n",
+                    "\uFF1Dzxcvbnm,./\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_+\b",
+                    "\tQWERTYUIOP{}|",
+                    "\fASDFGHJKL:\"\n",
+                    "\uFF1DZXCVBNM;:?\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Estonian QWERTY. */
+    public static final KeyboardLayout QWERTY_ET = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tqwertyuiop[]\\",
+                    "\fasdfghjklöä\n",
+                    "\uFF1Dzxcvbnm,.-\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_+\b",
+                    "\tQWERTYUIOP{}|",
+                    "\fASDFGHJKLÖÄ\n",
+                    "\uFF1DZXCVBNM;:_\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Latvian QWERTY. */
+    public static final KeyboardLayout QWERTY_LV = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tqwertyuiop[]\\",
+                    "\fasdfghjkl;'\n",
+                    "\uFF1Dzxcvbnm,./\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_+\b",
+                    "\tQWERTYUIOP{}|",
+                    "\fASDFGHJKL:\"\n",
+                    "\uFF1DZXCVBNM;:?\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Lithuanian QWERTY. */
+    public static final KeyboardLayout QWERTY_LT = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tqwertyuiop[]\\",
+                    "\fasdfghjkl;'\n",
+                    "\uFF1Dzxcvbnm,./\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_+\b",
+                    "\tQWERTYUIOP{}|",
+                    "\fASDFGHJKL:\"\n",
+                    "\uFF1DZXCVBNM;:?\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Hebrew QWERTY. */
+    public static final KeyboardLayout QWERTY_IL = layout(
+            rows(
+                    ";1234567890-=\b",
+                    "\tשדגכעיחלךף,ץ\\",
+                    "\fזסבהנמצתוםן\n",
+                    "\uFF1Dקרטאבגדהוז\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "~!\"#$%^&*()_+\b",
+                    "\tשדגכעיחלךף,ץ\\",
+                    "\fזסבהנמצתוםן\n",
+                    "\uFF1Dקרטאבגדהוז\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Arabic QWERTY. */
+    public static final KeyboardLayout QWERTY_AR = layout(
+            rows(
+                    "؛1234567890-=\b",
+                    "\tضصثقفغعهخحجد\\",
+                    "\fشسيبلاتنمكط\n",
+                    "\uFF1Dئءؤرىلةىةو\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "؟!\"#$%^&*()_+\b",
+                    "\tضصثقفغعهخحجد\\",
+                    "\fشسيبلاتنمكط\n",
+                    "\uFF1Dئءؤرىلةىةو\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Persian QWERTY. */
+    public static final KeyboardLayout QWERTY_FA = layout(
+            rows(
+                    "؛1234567890-=\b",
+                    "\tضصثقفغعهخحجد\\",
+                    "\fشسيبلاتنمكط\n",
+                    "\uFF1Dپچژگلاىةور\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "؟!\"#$%^&*()_+\b",
+                    "\tضصثقفغعهخحجد\\",
+                    "\fشسيبلاتنمكط\n",
+                    "\uFF1Dپچژگلاىةور\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Turkish F layout. */
+    public static final KeyboardLayout QWERTY_TR_F = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tqwertyuiopğü\\",
+                    "\fasdfghjklşİ\n",
+                    "\uFF1Dzxcvbnm,.ı\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_+\b",
+                    "\tQWERTYUIOPĞÜ|",
+                    "\fASDFGHJKLŞİ\n",
+                    "\uFF1DZXCVBNM;:I\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Belarusian QWERTY. */
+    public static final KeyboardLayout QWERTY_BY = layout(
+            rows(
+                    "ё1234567890-=\b",
+                    "\tйцукенгшщзхъ\\",
+                    "\fфывапролджэ\n",
+                    "\uFF1Dячсмитьбю.\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "Ё!\"#$%^&*()_+\b",
+                    "\tЙЦУКЕНГШЩЗХЎ|",
+                    "\fФЫВАПРОЛДЖЭ\n",
+                    "\uFF1DЯЧСМІТьБЮ,\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Kazakh QWERTY. */
+    public static final KeyboardLayout QWERTY_KZ = layout(
+            rows(
+                    "ё1234567890-=\b",
+                    "\tйцукенгшщзхъ\\",
+                    "\fфывапролджэ\n",
+                    "\uFF1Dячсмитьбю.\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "Ё!\"#$%^&*()_+\b",
+                    "\tЙЦУКЕНГШЩЗХЪ|",
+                    "\fҐЫВАПРОЛДЖЭ\n",
+                    "\uFF1DЯЧСМИТьБЮ,\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Uzbek QWERTY. */
+    public static final KeyboardLayout QWERTY_UZ = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tqwertyuiop[]\\",
+                    "\fasdfghjkl;'\n",
+                    "\uFF1Dzxcvbnm,./\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_+\b",
+                    "\tQWERTYUIOP{}|",
+                    "\fASDFGHJKL:\"\n",
+                    "\uFF1DZXCVBNM;:?\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Armenian QWERTY. */
+    public static final KeyboardLayout QWERTY_AM = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tքվեռտրցոգշճ\u0000\\",
+                    "\fադֆգհջկլձ;'\n",
+                    "\uFF1Dզխծթնմ,.;-\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_+\b",
+                    "\tքվեռտրցոգշճ\u0000\\",
+                    "\fադֆգհջկլձ;'\n",
+                    "\uFF1Dզխծթնմ,.;-\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Georgian QWERTY. */
+    public static final KeyboardLayout QWERTY_KA = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tქწერტყუიოპძღ\\",
+                    "\fასდფგჰჯკლ;:\n",
+                    "\uFF1Dზხცვბნმ,.-\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_+\b",
+                    "\tქწერტყუიოპძღ\\",
+                    "\fასდფგჰჯკლ;:\n",
+                    "\uFF1Dზხცვბნმ,.-\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Japanese JIS QWERTY. */
+    public static final KeyboardLayout QWERTY_JP = layout(
+            rows(
+                    "1234567890-^¥\b",
+                    "\tqwertyuiop@[\\",
+                    "\fasdfghjkl;]\n",
+                    "\uFF1Dzxcvbnm,./\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "!\"#$%^&*()=+*\b",
+                    "\tQWERTYUIOP@[\\",
+                    "\fASDFGHJKL;]\n",
+                    "\uFF1DZXCVBNM<>?\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Japanese Kana (JIS). */
+    public static final KeyboardLayout KANA_JP = layout(
+            rows(
+                    "\u0000ぬふあうえおやゆほへただ\b",
+                    "\tたていすかんなにらせゐゑっ",
+                    "\fちとしはきくまのりれゔ\n",
+                    "\uFF1Dつさそひこみもねるめ\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "\u0000ヌフアウエオヤユホヘタダ\b",
+                    "\tタテイスカンナニラセヰヱっ",
+                    "\fチトシハキクマノリレゔ\n",
+                    "\uFF1Dツサソヒコミモねルメ\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Korean Hangul (2-set). */
+    public static final KeyboardLayout HANGUL_KR = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tㅂㅈㅇㄱㅅㅫㅗㅑㅏㅍ[]\\",
+                    "\fㅍㄴㅇㅒㅎㅗㅓㅏㅣ;'\n",
+                    "\uFF1Dㅋㅌㅊㅔㅿㅳㅩ,./\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_+\b",
+                    "\tㅱㅲㆁㄲㅆㅫㅗㅑㅠㅡ{}|",
+                    "\fㅍㄴㅇㅒㅎㅗㅓㅏㅣ:\"\n",
+                    "\uFF1Dㅋㅌㅊㅔㅿㅳㅩ<>?\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Korean QWERTY. */
+    public static final KeyboardLayout QWERTY_KR = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tqwertyuiop[]\\",
+                    "\fasdfghjkl;'\n",
+                    "\uFF1Dzxcvbnm,./\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬₩\"#$%^&*()_+\b",
+                    "\tQWERTYUIOP{}|",
+                    "\fASDFGHJKL:\"\n",
+                    "\uFF1DZXCVBNM<>?\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Chinese Zhuyin. */
+    public static final KeyboardLayout QWERTY_TW = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tㄅㄉˇㄓʹㄢㄮㄦㄪˋ[]\\",
+                    "\fㄆㄊㄋㄌㄽㄧㄭㄔㄕ;'\n",
+                    "\uFF1Dㄖㄗㄘㄧㄨㄩㄛㄜㄝㄥ\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_+\b",
+                    "\tㄅㄉˇㄓʹㄢㄮㄦㄪˋ[]\\",
+                    "\fㄆㄊㄋㄌㄽㄧㄭㄔㄕ;'\n",
+                    "\uFF1Dㄖㄗㄘㄧㄨㄩㄛㄜㄝㄥ\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Chinese Pinyin QWERTY. */
+    public static final KeyboardLayout QWERTY_CN = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tqwertyuiop[]\\",
+                    "\fasdfghjkl;'\n",
+                    "\uFF1Dzxcvbnm,./\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_+\b",
+                    "\tQWERTYUIOP{}|",
+                    "\fASDFGHJKL:\"\n",
+                    "\uFF1DZXCVBNM<>?\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Thai QWERTY. */
+    public static final KeyboardLayout QWERTY_TH = layout(
+            rows(
+                    "ๅ1234567890-=\b",
+                    "\t้ไำพัะโใิี่๐\\",
+                    "\fกขวคงจฉชซญฎ\n",
+                    "\uFF1Dพมยรลวศษหฬ\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "ๅ!\"#$%^&*()_+\b",
+                    "\t้ไำพัะโใิี่๐\\",
+                    "\fกขวคงจฉชซญฎ\n",
+                    "\uFF1Dพมยรลวศษหฬ\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Vietnamese QWERTY. */
+    public static final KeyboardLayout QWERTY_VN = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tqwertyuiop[]\\",
+                    "\fasdfghjkl;'\n",
+                    "\uFF1Dzxcvbnm,./\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_+\b",
+                    "\tQWERTYUIOP{}|",
+                    "\fASDFGHJKL:\"\n",
+                    "\uFF1DZXCVBNM<>?\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Hindi Devanagari. */
+    public static final KeyboardLayout QWERTY_IN = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tौैाीू।॥অ[]\u0000\u0000\\",
+                    "\fकखगघङचछजझ;'\n",
+                    "\uFF1Dटठडढणतदधन\u0000\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_+\b",
+                    "\tौैाीू।॥অ[]\u0000\u0000\\",
+                    "\fकखगघङचछजझ;'\n",
+                    "\uFF1Dटठडढणतदधन\u0000\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Bengali QWERTY. */
+    public static final KeyboardLayout QWERTY_BN = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tৌৈাীু।॥অ[]\u0000\u0000\\",
+                    "\fকখগঘঙচছজঝ;'\n",
+                    "\uFF1Dটঠডঢণতদধন\u0000\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_+\b",
+                    "\tৌৈাীু।॥অ[]\u0000\u0000\\",
+                    "\fকখগঘঙচছজঝ;'\n",
+                    "\uFF1Dটঠডঢণতদধন\u0000\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Tamil QWERTY. */
+    public static final KeyboardLayout QWERTY_TA = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tொைாீு்[]\u0000\u0000\u0000\u0000\\",
+                    "\fகஙசஜஞடணதப;'\n",
+                    "\uFF1Dமயரவழளறனர\u0000\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_+\b",
+                    "\tொைாீு்[]\u0000\u0000\u0000\u0000\\",
+                    "\fகஙசஜஞடணதப;'\n",
+                    "\uFF1Dமயரவழளறனர\u0000\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Telugu QWERTY. */
+    public static final KeyboardLayout QWERTY_TE = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tౌైాీు।॥[]\u0000\u0000\u0000\\",
+                    "\fకఖగఘఙచఛజఝ;'\n",
+                    "\uFF1Dటఠడఢణతదధన\u0000\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_+\b",
+                    "\tౌైాీు।॥[]\u0000\u0000\u0000\\",
+                    "\fకఖగఘఙచఛజఝ;'\n",
+                    "\uFF1Dటఠడఢణతదధన\u0000\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Malayalam QWERTY. */
+    public static final KeyboardLayout QWERTY_ML = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tൌൈാീു।॥[]\u0000\u0000\u0000\\",
+                    "\fകഖഗഘങചഛജഝ;'\n",
+                    "\uFF1Dടഠഡഢണതദധന\u0000\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_+\b",
+                    "\tൌൈാീു।॥[]\u0000\u0000\u0000\\",
+                    "\fകഖഗഘങചഛജഝ;'\n",
+                    "\uFF1Dടഠഡഢണതദധന\u0000\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Sinhala QWERTY. */
+    public static final KeyboardLayout QWERTY_LK = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\t්පබවඳ।॥[]\u0000\u0000\u0000\\",
+                    "\fකඛගඝඞඟචඡජ;'\n",
+                    "\uFF1Dටඨඩඪණඬථදධ\u0000\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_+\b",
+                    "\t්පබවඳ।॥[]\u0000\u0000\u0000\\",
+                    "\fකඛගඝඞඟචඡජ;'\n",
+                    "\uFF1Dටඨඩඪණඬථදධ\u0000\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Nepali QWERTY. */
+    public static final KeyboardLayout QWERTY_NP = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tौैाीू।॥অ[]\u0000\u0000\\",
+                    "\fकखगघङचछजझ;'\n",
+                    "\uFF1Dटठडढणतदधन\u0000\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_+\b",
+                    "\tौैाीू।॥অ[]\u0000\u0000\\",
+                    "\fकखगघङचछजझ;'\n",
+                    "\uFF1Dटठडढणतदधन\u0000\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Urdu QWERTY. */
+    public static final KeyboardLayout QWERTY_PK = layout(
+            rows(
+                    "؛1234567890-=\b",
+                    "\tضصثقفغعهخحجد\\",
+                    "\fشسيبلاتنمکط\n",
+                    "\uFF1Dپچژگلاىةور\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "؟!\"#$%^&*()_+\b",
+                    "\tضصثقفغعهخحجد\\",
+                    "\fشسيبلاتنمکط\n",
+                    "\uFF1Dپچژگلاىةور\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Pashto QWERTY. */
+    public static final KeyboardLayout QWERTY_AF = layout(
+            rows(
+                    "؛1234567890-=\b",
+                    "\tپچژگغعهخحجقف\\",
+                    "\fشسيبلاتنمکط\n",
+                    "\uFF1Dځڊږڞلاىةور\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "؟!\"#$%^&*()_+\b",
+                    "\tپچژگغعهخحجقف\\",
+                    "\fشسيبلاتنمکط\n",
+                    "\uFF1Dځڊږڞلاىةور\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Kurdish QWERTY. */
+    public static final KeyboardLayout QWERTY_KU = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tqwertyuiop[]\\",
+                    "\fasdfghjkl;'\n",
+                    "\uFF1Dzxcvbnm,./\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_+\b",
+                    "\tQWERTYUIOP{}|",
+                    "\fASDFGHJKL:\"\n",
+                    "\uFF1DZXCVBNM;:?\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Uyghur QWERTY. */
+    public static final KeyboardLayout QWERTY_UG = layout(
+            rows(
+                    "؛1234567890-=\b",
+                    "\tضصثقفغعهخحجد\\",
+                    "\fشسيبلاتنمکط\n",
+                    "\uFF1Dپچژگلاىةور\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "؟!\"#$%^&*()_+\b",
+                    "\tضصثقفغعهخحجد\\",
+                    "\fشسيبلاتنمکط\n",
+                    "\uFF1Dپچژگلاىةور\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Canadian Multilingual. */
+    public static final KeyboardLayout QWERTY_CA = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tqwertyuiop[]\\",
+                    "\fasdfghjkl;'\n",
+                    "\uFF1Dzxcvbnm,./\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_+\b",
+                    "\tQWERTYUIOP{}|",
+                    "\fASDFGHJKL:\"\n",
+                    "\uFF1DZXCVBNM;:?\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Canadian French QWERTY. */
+    public static final KeyboardLayout QWERTY_CA_FR = layout(
+            rows(
+                    "²&é\"'(-è_çà)=\b",
+                    "\tazertyuiop^$\\",
+                    "\fqsdfghjklmù\n",
+                    "\uFF1Dwxcvbn,;:!\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "1234567890°+~\b",
+                    "\tAZERTYUIOP¨£|",
+                    "\fQSDFGHJKLMÙ\n",
+                    "\uFF1DWXCVBN?./§\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Latin American Spanish QWERTY. */
+    public static final KeyboardLayout QWERTY_MX = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tqwertyuiop[]\\",
+                    "\fasdfghjkl;'\n",
+                    "\uFF1Dzxcvbnm,./\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_+\b",
+                    "\tQWERTYUIOP{}|",
+                    "\fASDFGHJKL:\"\n",
+                    "\uFF1DZXCVBNM;:?\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Argentine QWERTY. */
+    public static final KeyboardLayout QWERTY_AR_ES = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tqwertyuiop[]\\",
+                    "\fasdfghjkl;'\n",
+                    "\uFF1Dzxcvbnm,./\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "¬!\"#$%^&*()_+\b",
+                    "\tQWERTYUIOP{}|",
+                    "\fASDFGHJKL:\"\n",
+                    "\uFF1DZXCVBNM;:?\uFF20",
+                    MODIFIERS
+            )
+    );
+
+    /** Workman. */
+    public static final KeyboardLayout WORKMAN = layout(
+            rows(
+                    "`1234567890-=\b",
+                    "\tqdrwbjfup;[]\\",
+                    "\fashtgyneoi'\n",
+                    "\uFF1Dzxmcvkl,./\uFF20",
+                    MODIFIERS
+            ),
+            rows(
+                    "~!@#$%^&*()_+\b",
+                    "\tQDRWBJFUP:{}|",
+                    "\fASHTGYNEOI\"\n",
+                    "\uFF1DZXMCVKL<>?\uFF20",
+                    MODIFIERS
+            )
+    );
+
     private record Entry(String name, KeyboardLayout layout) {
     }
 
@@ -461,7 +1357,56 @@ public class KeyboardLayouts {
             new Entry("QWERTY_UA", QWERTY_UA),
             new Entry("QWERTY_GR", QWERTY_GR),
             new Entry("QWERTY_PL", QWERTY_PL),
-            new Entry("QWERTZ_HU", QWERTZ_HU)
+            new Entry("QWERTZ_HU", QWERTZ_HU),
+            new Entry("QWERTY_NL", QWERTY_NL),
+            new Entry("QWERTY_FI", QWERTY_FI),
+            new Entry("QWERTY_IS", QWERTY_IS),
+            new Entry("QWERTY_IE", QWERTY_IE),
+            new Entry("QWERTZ_AT", QWERTZ_AT),
+            new Entry("QWERTZ_CZ", QWERTZ_CZ),
+            new Entry("QWERTZ_SK", QWERTZ_SK),
+            new Entry("QWERTZ_SI", QWERTZ_SI),
+            new Entry("QWERTZ_HR", QWERTZ_HR),
+            new Entry("QWERTY_RO", QWERTY_RO),
+            new Entry("QWERTY_BG", QWERTY_BG),
+            new Entry("QWERTY_MK", QWERTY_MK),
+            new Entry("QWERTY_AL", QWERTY_AL),
+            new Entry("QWERTY_ET", QWERTY_ET),
+            new Entry("QWERTY_LV", QWERTY_LV),
+            new Entry("QWERTY_LT", QWERTY_LT),
+            new Entry("QWERTY_IL", QWERTY_IL),
+            new Entry("QWERTY_AR", QWERTY_AR),
+            new Entry("QWERTY_FA", QWERTY_FA),
+            new Entry("QWERTY_TR_F", QWERTY_TR_F),
+            new Entry("QWERTY_BY", QWERTY_BY),
+            new Entry("QWERTY_KZ", QWERTY_KZ),
+            new Entry("QWERTY_UZ", QWERTY_UZ),
+            new Entry("QWERTY_AM", QWERTY_AM),
+            new Entry("QWERTY_KA", QWERTY_KA),
+            new Entry("QWERTY_JP", QWERTY_JP),
+            new Entry("KANA_JP", KANA_JP),
+            new Entry("HANGUL_KR", HANGUL_KR),
+            new Entry("QWERTY_KR", QWERTY_KR),
+            new Entry("QWERTY_TW", QWERTY_TW),
+            new Entry("QWERTY_CN", QWERTY_CN),
+            new Entry("QWERTY_TH", QWERTY_TH),
+            new Entry("QWERTY_VN", QWERTY_VN),
+            new Entry("QWERTY_IN", QWERTY_IN),
+            new Entry("QWERTY_BN", QWERTY_BN),
+            new Entry("QWERTY_TA", QWERTY_TA),
+            new Entry("QWERTY_TE", QWERTY_TE),
+            new Entry("QWERTY_ML", QWERTY_ML),
+            new Entry("QWERTY_LK", QWERTY_LK),
+            new Entry("QWERTY_NP", QWERTY_NP),
+            new Entry("QWERTY_PK", QWERTY_PK),
+            new Entry("QWERTY_AF", QWERTY_AF),
+            new Entry("QWERTY_KU", QWERTY_KU),
+            new Entry("QWERTY_UG", QWERTY_UG),
+            new Entry("QWERTY_CA", QWERTY_CA),
+            new Entry("QWERTY_CA_FR", QWERTY_CA_FR),
+            new Entry("QWERTY_MX", QWERTY_MX),
+            new Entry("QWERTY_AR_ES", QWERTY_AR_ES),
+            new Entry("WORKMAN", WORKMAN)
     };
 
     private static KeyboardLayout layout(char[][] lower, char[][] upper) {
