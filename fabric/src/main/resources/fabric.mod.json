@@ -26,9 +26,6 @@
   "entrypoints": {
     "client": [
       "dev.ultreon.controllerx.fabric.ControllerXFabric"
-    ],
-    "modmenu": [
-      "dev.ultreon.controllerx.fabric.ControllerXModMenuIntegration"
     ]
   },
   "mixins": [

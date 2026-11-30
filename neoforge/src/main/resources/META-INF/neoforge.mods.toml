@@ -36,3 +36,6 @@ side = "BOTH"
 
 [[mixins]]
 config = "controllerx.mixins.json"
+
+[[mixins]]
+config = "controllerx-common.mixins.json"

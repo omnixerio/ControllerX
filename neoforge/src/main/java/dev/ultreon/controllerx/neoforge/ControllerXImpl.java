@@ -1,13 +1,7 @@
 package dev.ultreon.controllerx.neoforge;
 
-import dev.architectury.utils.Env;
-import dev.architectury.utils.EnvExecutor;
 import dev.ultreon.controllerx.ControllerX;
-import dev.ultreon.controllerx.gui.screen.ControllerXConfigScreen;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraftforge.client.ConfigScreenHandler;
-import net.minecraftforge.common.ForgeMod;
-import net.minecraftforge.fml.ModLoadingContext;
 
 public class ControllerXImpl extends ControllerX {
     public ControllerXImpl() {
@@ -16,11 +10,11 @@ public class ControllerXImpl extends ControllerX {
 
     @Override
     public double getEntityReach(LocalPlayer player) {
-        return player.getAttributeValue(ForgeMod.ENTITY_REACH.get());
+        return player.isCreative() ? 5.0D : 4.5D;
     }
 
     @Override
     public double getBlockReach(LocalPlayer player) {
-        return player.getAttributeValue(ForgeMod.BLOCK_REACH.get());
+        return player.isCreative() ? 5.0D : 4.5D;
     }
 }

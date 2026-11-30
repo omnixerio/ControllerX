@@ -8,10 +8,13 @@ import dev.architectury.event.events.client.ClientLifecycleEvent;
 import dev.architectury.event.events.client.ClientScreenInputEvent;
 import dev.architectury.event.events.client.ClientTickEvent;
 import dev.architectury.hooks.client.screen.ScreenAccess;
+import dev.architectury.platform.Platform;
+import dev.architectury.platform.client.ConfigurationScreenRegistry;
 import dev.ultreon.controllerx.api.ICxInternals;
 import dev.ultreon.controllerx.api.config.IConfig;
 import dev.ultreon.controllerx.api.extension.ICxExtension;
 import dev.ultreon.controllerx.api.input.IControllerBackend;
+import dev.ultreon.controllerx.gui.screen.ControllerXConfigScreen;
 import dev.ultreon.controllerx.impl.ControllerMappings;
 import dev.ultreon.controllerx.api.IControllerMappings;
 import dev.ultreon.controllerx.api.IControllerX;
@@ -82,6 +85,7 @@ public abstract class ControllerX implements IControllerX {
     protected ControllerX() {
         instance = this;
 
+        ConfigurationScreenRegistry.register(Platform.getMod(MOD_ID), ControllerXConfigScreen::new);
         ModSounds.register();
 
         backend = new SdlControllerBackend();

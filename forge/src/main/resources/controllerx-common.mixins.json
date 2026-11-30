@@ -11,6 +11,8 @@
     "KeyboardHandlerMixin",
     "KeyboardInputMixin",
     "KeyMappingMixin",
+    "GuiMixin",
+    "HudMixin",
     "MinecraftMixin",
     "MouseHandlerMixin",
     "accessors.AbstractContainerScreenAccessor",

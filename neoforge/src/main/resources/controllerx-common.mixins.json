@@ -1,18 +1,26 @@
 {
   "required": true,
+  "minVersion": "0.8",
   "package": "dev.ultreon.controllerx.mixin",
   "compatibilityLevel": "JAVA_25",
-  "minVersion": "0.8",
+  "mixins": [
+  ],
   "client": [
+    "AbstractContainerScreenMixin",
+    "CreativeModeInventoryScreenMixin",
+    "KeyboardHandlerMixin",
+    "KeyboardInputMixin",
+    "KeyMappingMixin",
     "GuiMixin",
+    "HudMixin",
     "MinecraftMixin",
     "MouseHandlerMixin",
     "accessors.AbstractContainerScreenAccessor",
     "accessors.ChatComponentAccessor",
+    "accessors.ScreenAccessor",
     "accessors.KeyMappingAccessor",
+    "accessors.KeyMappingCategoryAccessor",
     "accessors.MinecraftAccessor"
-  ],
-  "mixins": [
   ],
   "injectors": {
     "defaultRequire": 1
