@@ -7,11 +7,17 @@ license = "Insert License Here"
 modId = "controllerx"
 version = "${version}"
 displayName = "ControllerX"
-authors = "Me!"
+authors = "Omnixerio Studios"
+iconFile = "icon.png"
 description = '''
-This is an example description! Tell everyone what your mod is about!
+A simple controller mod for Minecraft!
+
+CREDITS:
+QboiDev - Head Developer
+    -> https://github.com/QboiDev
+Kenney - Input Prompt Icons
+    -> https://kenney-assets.itch.io/input-prompts-pixel-16
 '''
-#logoFile = ""
 
 [[dependencies.controllerx]]
 modId = "neoforge"
